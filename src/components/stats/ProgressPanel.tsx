@@ -65,12 +65,12 @@ export interface ProgressPanelSectionConfig {
 export const DEFAULT_PROGRESS_SECTIONS: ProgressPanelSectionConfig[] = [
   { id: 'total_rate', label: '전체 달성률', visible: true },
   { id: 'daily_tasks', label: '일일 컨텐츠', visible: true },
-  { id: 'daily_boss', label: '일일 보스', visible: true },
-  { id: 'weekly_tasks', label: '주간 컨텐츠', visible: true },
+  { id: 'daily_boss', label: '일일 보스', visible: false },
+  { id: 'weekly_tasks', label: '주간 컨텐츠', visible: false },
   { id: 'weekly_boss', label: '주간 보스', visible: true },
-  { id: 'black_mage', label: '검은 마법사', visible: true },
-  { id: 'custom_tasks', label: '커스텀', visible: true },
-  { id: 'meso_daily_boss', label: '일일 보스 결정석 (일주일 누적)', visible: true },
+  { id: 'black_mage', label: '검은 마법사', visible: false },
+  { id: 'custom_tasks', label: '커스텀', visible: false },
+  { id: 'meso_daily_boss', label: '일일 보스 결정석 (일주일 누적)', visible: false },
   { id: 'meso_weekly_boss', label: '주간 보스 결정석', visible: true },
   { id: 'meso_black_mage', label: '검은 마법사 결정석', visible: true },
   { id: 'common_contents', label: '계정 컨텐츠', visible: true },
@@ -82,7 +82,7 @@ const SECTIONS_STORAGE_KEY = 'mapleschedule_progress_panel_sections_v1';
 function getStoredProgressSections(): ProgressPanelSectionConfig[] {
   try {
     const raw = localStorage.getItem(SECTIONS_STORAGE_KEY);
-    if (!raw) return DEFAULT_PROGRESS_SECTIONS;
+    if (!raw) return DEFAULT_PROGRESS_SECTIONS.map((s) => ({ ...s }));
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return DEFAULT_PROGRESS_SECTIONS;
 
@@ -1330,7 +1330,7 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = React.memo(({
                 type="button"
                 onClick={handleResetSections}
                 className="px-3 py-1.5 rounded-xl bg-th-pill-soft hover:bg-th-pill-hover border border-th-border-pill text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors"
-                title="기본 순서 및 전체 표시로 초기화"
+                title="기본 순서 및 기본 표시 설정으로 초기화"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>기본값 초기화</span>

@@ -68,7 +68,12 @@ import { ProgressPanel } from './components/stats/ProgressPanel';
 import { SettingsModal } from './components/settings/SettingsModal';
 // import { AdSenseBanner } from './components/ads/AdSenseBanner'; // 추후 광고 배너 활성화 시 주석 해제
 import { ApiKeyModal } from './components/settings/ApiKeyModal';
-import { NoticeModal } from './components/common/NoticeModal';
+import {
+  NoticeModal,
+  LATEST_UPDATE_VERSION,
+  getLastSeenUpdateVersion,
+  markLatestUpdateVersionAsSeen,
+} from './components/common/NoticeModal';
 import { MobileBottomNav, MobileTabType } from './components/common/MobileBottomNav';
 import { LegalModal, LegalTab } from './components/legal/LegalModal';
 import { GuideModal } from './components/guide/GuideModal';
@@ -220,6 +225,9 @@ export default function App() {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
   const [isNoticeModalOpen, setIsNoticeModalOpen] = useState(false);
+  const [noticeModalInitialTab, setNoticeModalInitialTab] = useState<'notices' | 'updates'>('notices');
+  const [isStartupDataReady, setIsStartupDataReady] = useState(false);
+  const hasCheckedAutoUpdateNoticeRef = useRef(false);
   const [isLegalModalOpen, setIsLegalModalOpen] = useState(false);
   const [legalModalTab, setLegalModalTab] = useState<LegalTab>('terms');
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
@@ -708,6 +716,7 @@ export default function App() {
 
   useEffect(() => {
     async function init() {
+      try {
       // ========================================================
       // [A] 웹 브라우저 환경 (One Codebase - Web Mode)
       // ========================================================
@@ -966,11 +975,38 @@ export default function App() {
       } catch (e) {
         console.warn('백그라운드 동기화 경고:', e);
       }
+      } finally {
+        setIsStartupDataReady(true);
+      }
     }
 
     init();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 새 업데이트 버전 추가 시 기존 사용자에게 최초 1회 공지사항 '업데이트' 탭 자동 노출
+  useEffect(() => {
+    if (!isStartupDataReady || hasCheckedAutoUpdateNoticeRef.current) return;
+    hasCheckedAutoUpdateNoticeRef.current = true;
+
+    if (!LATEST_UPDATE_VERSION) return;
+
+    const lastSeenVersion = getLastSeenUpdateVersion();
+    const isExistingUser = hasApiKey || characters.length > 0;
+
+    if (!isExistingUser) {
+      // 완전 신규 유저(API 키/캐릭터 미등록 상태)는 팝업을 띄우지 않고 현재 버전을 확인 상태로 기록
+      if (!lastSeenVersion) {
+        markLatestUpdateVersionAsSeen();
+      }
+      return;
+    }
+
+    if (lastSeenVersion !== LATEST_UPDATE_VERSION && !isApiKeyModalOpen && !updateInfo.isOpen) {
+      setNoticeModalInitialTab('updates');
+      setIsNoticeModalOpen(true);
+    }
+  }, [isStartupDataReady, hasApiKey, characters.length, isApiKeyModalOpen, updateInfo.isOpen]);
 
   // ----------------------------------------------------
   // 실시간 API 키 변경 핸들러 및 구독
@@ -2173,7 +2209,10 @@ export default function App() {
         onSelectCharacter={handleSelectCharacter}
         onOpenSettings={() => setIsSettingsModalOpen(true)}
         onOpenApiKeyModal={() => setIsApiKeyModalOpen(true)}
-        onOpenNoticeModal={() => setIsNoticeModalOpen(true)}
+        onOpenNoticeModal={() => {
+          setNoticeModalInitialTab('notices');
+          setIsNoticeModalOpen(true);
+        }}
         onRefreshAll={handleRefresh}
         isRefreshing={isRefreshing}
         hasApiKey={hasApiKey}
@@ -2569,10 +2608,11 @@ export default function App() {
         onKeyUpdated={handleApplyUpdatedApiKeys}
       />
 
-      {/* 공지사항 모달 (API 버튼 옆 확성기 아이콘 클릭 시 표시) */}
+      {/* 공지사항 모달 (API 버튼 옆 확성기 아이콘 클릭 또는 새 업데이트 버전 최초 1회 자동 노출) */}
       <NoticeModal
         isOpen={isNoticeModalOpen}
         onClose={() => setIsNoticeModalOpen(false)}
+        initialTab={noticeModalInitialTab}
       />
 
       {/* 이용 가이드 모달 */}

@@ -751,14 +751,14 @@ export const PiPOverlay: React.FC<PiPOverlayProps> = React.memo(({
                         }`}
                       >
                         <BlackMageSilhouetteIcon size={11} className={`flex-shrink-0 ${status.isBlackMageDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`} />
-                        <span className="truncate">검마 {status.isBlackMageDone ? 1 : 0}/1</span>
+                        <span className="truncate">검은 마법사</span>
                       </button>
                     ) : (
                       <div
                         title="검은 마법사 미등록"
                         className="flex items-center justify-center gap-1 font-medium py-1 px-1 rounded border border-transparent text-slate-400 dark:text-slate-400/80 bg-th-pill-soft/50 dark:bg-th-pill-soft/65 select-none min-w-0 leading-tight whitespace-nowrap overflow-hidden"
                       >
-                        <span className="truncate">검마 -</span>
+                        <span className="truncate">검은 마법사 -</span>
                       </div>
                     )}
 

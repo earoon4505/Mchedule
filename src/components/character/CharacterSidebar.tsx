@@ -453,7 +453,7 @@ export const CharacterSidebar: React.FC<CharacterSidebarProps> = React.memo(({
                       }`}
                     >
                       <BlackMageSilhouetteIcon size={11} className={`flex-shrink-0 ${status.isBlackMageDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`} />
-                      <span className="truncate">검마 {status.isBlackMageDone ? 1 : 0}/1</span>
+                      <span className="truncate">검은 마법사</span>
                     </button>
                   ) : rec?.blackMage?.completed ? (
                     <button
@@ -467,14 +467,14 @@ export const CharacterSidebar: React.FC<CharacterSidebarProps> = React.memo(({
                       className="flex items-center justify-center gap-1 font-semibold py-1 px-1 rounded border border-transparent transition-colors text-emerald-700 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-950/60 font-bold"
                     >
                       <BlackMageSilhouetteIcon size={11} className="flex-shrink-0 text-emerald-600 dark:text-emerald-400" />
-                      <span className="truncate">검마 1/1</span>
+                      <span className="truncate">검은 마법사</span>
                     </button>
                   ) : (
                     <div
                       title="검은 마법사 미등록"
                       className="flex items-center justify-center gap-1 font-medium py-1 px-1 rounded border border-transparent text-slate-400 dark:text-slate-400/80 bg-th-pill-soft/50 dark:bg-th-pill-soft/65 select-none"
                     >
-                      <span className="truncate">검마 -</span>
+                      <span className="truncate">검은 마법사 -</span>
                     </div>
                   )}
 
