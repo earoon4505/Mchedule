@@ -259,15 +259,15 @@ export const CharacterSidebar: React.FC<CharacterSidebarProps> = React.memo(({
                       onSelectCharacter(char.id);
                     }
                   }}
-                  className={`group relative p-3 rounded-2xl border transition-colors cursor-pointer ${
+                  className={`group relative p-3 rounded-2xl border transition-all cursor-pointer ${
                     isCardAlerting
                       ? 'border-red-500 shadow-md alert-pulse-red bg-red-50 dark:bg-th-card'
                       : isAllCompleted
                       ? isActive
-                        ? 'bg-emerald-50 dark:bg-emerald-950 border-emerald-500 dark:border-emerald-500 shadow-sm ring-1 ring-emerald-500/40'
+                        ? 'bg-emerald-50 dark:bg-emerald-950 border-emerald-500 dark:border-emerald-400 ring-2 ring-emerald-500/80 dark:ring-emerald-400/75 shadow-[0_0_14px_rgba(16,185,129,0.28)] dark:shadow-[0_0_16px_rgba(52,211,153,0.28)]'
                         : 'bg-emerald-50 dark:bg-emerald-950 border-emerald-300 dark:border-emerald-800 hover:border-emerald-400 dark:hover:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900 shadow-xs'
                       : isActive
-                      ? 'bg-th-card border-orange-400 dark:border-orange-500 shadow-sm ring-2 ring-orange-500/20 dark:ring-orange-500/30'
+                      ? 'bg-th-card border-orange-500 dark:border-orange-400 ring-2 ring-orange-500/80 dark:ring-orange-400/75 shadow-[0_0_14px_rgba(249,115,22,0.26)] dark:shadow-[0_0_16px_rgba(251,146,60,0.28)]'
                       : 'bg-th-card border-th-border-card hover:border-th-border-strong hover:bg-th-card-hover shadow-xs hover:shadow-sm'
                   }`}
                 >

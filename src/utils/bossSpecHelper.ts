@@ -109,6 +109,10 @@ const MANUAL_BOSS_SPEC_MAP: Record<string, BossSpecInfo> = {
   '검은마법사_extreme': { bossLevel: 280, bossArcaneForce: 1320 },
   '검은 마법사_hard': { bossLevel: 275, bossArcaneForce: 1320 },
   '검은 마법사_extreme': { bossLevel: 280, bossArcaneForce: 1320 },
+  // 시즌 보스 (챌린저스 월드 - 힐데)
+  '힐데_normal': { bossLevel: 270 },
+  '힐데_hard': { bossLevel: 280 },
+  '힐데_extreme': { bossLevel: 285 },
 };
 
 // bossSpecDefinitions.json 기반 보스 공식 스펙 인덱싱

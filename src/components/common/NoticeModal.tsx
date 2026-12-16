@@ -10,7 +10,7 @@ interface NoticeModalProps {
 export interface UpdateSummaryItem {
   version: string;
   date: string;
-  highlights: string[];
+  highlights: React.ReactNode[];
 }
 
 /**
@@ -23,6 +23,23 @@ export interface UpdateSummaryItem {
  * - 업데이트 내용 정리 시 앱 버전(App 버전 관련) 및 PiP 관련 내용은 작성하지 않고 제외합니다.
  */
 const UPDATE_SUMMARIES: UpdateSummaryItem[] = [
+  {
+    version: '1.2.3',
+    date: '2026.12.17',
+    highlights: [
+      <>
+        <span className="font-bold text-slate-900 dark:text-white">챌린저스 월드</span> 캐릭터 보스 목록에 시즌 보스{' '}
+        <span className="font-bold text-orange-600 dark:text-orange-400">&apos;힐데&apos;</span> 추가
+      </>,
+      <>
+        <span className="font-bold text-slate-900 dark:text-white">챌린저스 월드</span> 캐릭터 보스 완료 기준{' '}
+        <span className="font-bold text-blue-600 dark:text-blue-400">최대 13</span>,{' '}
+        <span className="font-bold text-blue-600 dark:text-blue-400">기본값 13</span>으로 변경
+      </>,
+      '보스 카드 마우스 오버 시 내 수치 / 보스 수치 구분 개선',
+      '선택된 캐릭터 카드 테두리 강조 개선',
+    ],
+  },
   {
     version: '1.2.2',
     date: '2026.11.30',

@@ -34,7 +34,9 @@ import {
 } from './services/api';
 import { 
   getDefaultEnabledTasksForLevel, 
-  getDefaultBossesForLevel 
+  getDefaultBossesForLevel,
+  getMaxWeeklyBossThreshold,
+  isChallengersWorld
 } from './data/defaultTasks';
 import { 
   applyNexonSchedulerData, 
@@ -86,7 +88,7 @@ import {
   getResetAlertActiveMap, 
   evaluateCharacterAlerts, 
   evaluateAccountAlerts,
-  getActiveAlertCycleKey 
+  getActiveAlertCycleKeys 
 } from './utils/alertNotifier';
 import { Plus, SlidersHorizontal, Calendar, Flame, Crown, LayoutGrid, ShieldAlert, AlertTriangle, X, RefreshCw, ChevronLeft, Users, Package, BarChart3 } from 'lucide-react';
 import { LoadingSpinner } from './components/common/LoadingSpinner';
@@ -145,9 +147,22 @@ export default function App() {
     dailyAlert: false,
     weeklyAlert: false,
   });
-  const lastAlertCycleKeyRef = useRef<string>('');
-  const currentAlertCycleKeyRef = useRef<string>('');
-  const dismissedCycleKeysRef = useRef<Set<string>>(new Set());
+  const ALERT_DISMISSED_STORAGE_KEY = 'mapleschedule_dismissed_alert_cycles_v1';
+  const triggeredCycleKeysRef = useRef<Set<string>>(new Set());
+  const currentAlertCycleKeysRef = useRef<string[]>([]);
+  const [initialDismissedCycleKeys] = useState<Set<string>>(() => {
+    try {
+      const raw = localStorage.getItem(ALERT_DISMISSED_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return new Set(parsed.filter((item): item is string => typeof item === 'string'));
+        }
+      }
+    } catch (_) {}
+    return new Set<string>();
+  });
+  const dismissedCycleKeysRef = useRef<Set<string>>(initialDismissedCycleKeys);
   
   // 상태 및 로딩
   const [isInitializing, setIsInitializing] = useState(true);
@@ -1179,15 +1194,15 @@ export default function App() {
       const hasAnyIncomplete = newIncomplete.length > 0 || accAlert.hasAlert;
 
       if (isTriggerable && hasAnyIncomplete) {
-        const cycleKey = getActiveAlertCycleKey(settings.notifier, activeMap, characters);
-        currentAlertCycleKeyRef.current = cycleKey;
+        const cycleKeys = getActiveAlertCycleKeys(settings.notifier, activeMap, characters);
+        currentAlertCycleKeysRef.current = cycleKeys;
 
-        if (
-          cycleKey &&
-          !dismissedCycleKeysRef.current.has(cycleKey) &&
-          cycleKey !== lastAlertCycleKeyRef.current
-        ) {
-          lastAlertCycleKeyRef.current = cycleKey;
+        const hasNewUnnotifiedCycle = cycleKeys.some(
+          (key) => !dismissedCycleKeysRef.current.has(key) && !triggeredCycleKeysRef.current.has(key)
+        );
+
+        if (hasNewUnnotifiedCycle) {
+          cycleKeys.forEach((key) => triggeredCycleKeysRef.current.add(key));
           setIsAlertModalOpen(true);
         }
       }
@@ -1199,8 +1214,15 @@ export default function App() {
   }, [characters, records, settings]);
 
   const handleCloseAlertModal = useCallback(() => {
-    if (currentAlertCycleKeyRef.current) {
-      dismissedCycleKeysRef.current.add(currentAlertCycleKeyRef.current);
+    if (currentAlertCycleKeysRef.current.length > 0) {
+      currentAlertCycleKeysRef.current.forEach((key) => {
+        dismissedCycleKeysRef.current.add(key);
+        triggeredCycleKeysRef.current.add(key);
+      });
+      try {
+        const persisted = Array.from(dismissedCycleKeysRef.current).slice(-50);
+        localStorage.setItem(ALERT_DISMISSED_STORAGE_KEY, JSON.stringify(persisted));
+      } catch (_) {}
     }
     setIsAlertModalOpen(false);
   }, []);
@@ -1279,6 +1301,11 @@ export default function App() {
                 newOcid !== char.ocid ||
                 char.syncError
               ) {
+                const clampedThreshold =
+                  !isChallengersWorld(newWorld) && char.weeklyBossThreshold && char.weeklyBossThreshold > 12
+                    ? 12
+                    : char.weeklyBossThreshold;
+
                 updatedChars[i] = {
                   ...char,
                   ocid: newOcid,
@@ -1286,6 +1313,7 @@ export default function App() {
                   characterLevel: newLevel,
                   characterClass: newClass,
                   worldName: newWorld,
+                  weeklyBossThreshold: clampedThreshold,
                   syncError: false,
                   syncErrorMessage: undefined,
                 };
@@ -1991,19 +2019,26 @@ export default function App() {
     const sortedBosses = sortBossIdsByStandardOrder(selectedBossIds);
     const sortedDailyBosses = sortDailyBossIdsByStandardOrder(selectedDailyBossIds || []);
 
-    const nextChars = characters.map((c) =>
-      c.id === characterId
-        ? { 
-            ...c, 
-            enabledTaskIds: sortedTasks, 
-            selectedBossIds: sortedBosses, 
-            selectedDailyBossIds: sortedDailyBosses,
-            weeklyBossThreshold: weeklyBossThreshold !== undefined ? weeklyBossThreshold : (c.weeklyBossThreshold ?? 12),
-            selectedBlackMageId: selectedBlackMageId !== undefined ? selectedBlackMageId : c.selectedBlackMageId,
-            customTasks: customTasks !== undefined ? customTasks : c.customTasks,
-          }
-        : c
-    );
+    const nextChars = characters.map((c) => {
+      if (c.id !== characterId) return c;
+      const maxThreshold = getMaxWeeklyBossThreshold(c.worldName);
+      const nextThreshold =
+        weeklyBossThreshold !== undefined
+          ? Math.min(maxThreshold, weeklyBossThreshold)
+          : c.weeklyBossThreshold !== undefined
+          ? Math.min(maxThreshold, c.weeklyBossThreshold)
+          : maxThreshold;
+
+      return {
+        ...c,
+        enabledTaskIds: sortedTasks,
+        selectedBossIds: sortedBosses,
+        selectedDailyBossIds: sortedDailyBosses,
+        weeklyBossThreshold: nextThreshold,
+        selectedBlackMageId: selectedBlackMageId !== undefined ? selectedBlackMageId : c.selectedBlackMageId,
+        customTasks: customTasks !== undefined ? customTasks : c.customTasks,
+      };
+    });
     setCharacters(nextChars);
     persistData(nextChars, records, settings, activeCharacterId);
   };

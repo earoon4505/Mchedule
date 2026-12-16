@@ -27,7 +27,8 @@ const BossSpecMiniBar: React.FC<{
   rate: number;
   rateLabel: string;
   maxRate: number;
-}> = ({ label, userValue, bossValue, rate, rateLabel, maxRate }) => {
+  isDarkCard?: boolean;
+}> = ({ label, userValue, bossValue, rate, rateLabel, maxRate, isDarkCard = false }) => {
   // 게이지 바 퍼센트 계산 (보스 요구치 기준)
   const percent = bossValue > 0 ? Math.min(100, Math.max(10, Math.round((userValue / bossValue) * 100))) : 100;
 
@@ -46,10 +47,14 @@ const BossSpecMiniBar: React.FC<{
   return (
     <div className="flex flex-col gap-1 text-[11px]">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
+        <div className={`flex items-center gap-1.5 font-semibold ${isDarkCard ? 'text-slate-200' : 'text-slate-700 dark:text-slate-200'}`}>
           <span>{label}</span>
-          <span className="font-mono text-[10.5px] text-slate-500 dark:text-slate-400 font-normal">
-            {bossValue}/{userValue}
+          <span className="font-mono text-[10.5px]">
+            <strong className={`font-bold ${textColor}`}>{userValue}</strong>
+            <span className={`font-bold ${isDarkCard ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
+              <span className="mx-0.5">/</span>
+              <span>{bossValue}</span>
+            </span>
           </span>
         </div>
         <div className="flex items-center gap-1">
@@ -123,6 +128,11 @@ export const BossScheduleCard: React.FC<BossScheduleCardProps> = ({
     themeDoneBg = 'bg-black dark:bg-black border-red-600 dark:border-red-600 ring-1 ring-red-600/50 shadow-md shadow-red-950/40 text-red-500';
     themeCheckColor = 'bg-red-600 border-red-600 text-white';
     mesoColor = isDone ? 'text-red-500 font-bold' : 'text-red-600 dark:text-red-400';
+  } else if (boss.isSeasonal) {
+    themeBorderActive = 'border-orange-300 dark:border-orange-800 hover:border-orange-400 dark:hover:border-orange-700';
+    themeDoneBg = 'bg-orange-100 dark:bg-orange-950 border-orange-300 dark:border-orange-700 ring-1 ring-orange-400/40 shadow-xs';
+    themeCheckColor = 'bg-orange-500 border-orange-500 text-white';
+    mesoColor = 'text-orange-600 dark:text-orange-400';
   } else if (themeType === 'daily') {
     themeBorderActive = 'border-sky-300 dark:border-sky-800 hover:border-sky-400 dark:hover:border-sky-700';
     themeDoneBg = 'bg-sky-100 dark:bg-sky-950 border-sky-300 dark:border-sky-700 ring-1 ring-sky-400/40 shadow-xs';
@@ -205,6 +215,7 @@ export const BossScheduleCard: React.FC<BossScheduleCardProps> = ({
                   rate={levelInfo.rate}
                   rateLabel={levelInfo.label}
                   maxRate={120}
+                  isDarkCard={isDone && isBlackMage}
                 />
               )}
 
@@ -217,6 +228,7 @@ export const BossScheduleCard: React.FC<BossScheduleCardProps> = ({
                   rate={forceInfo.rate}
                   rateLabel={forceInfo.label}
                   maxRate={forceInfo.type === 'authentic' ? 125 : (isBlackMage ? 110 : 150)}
+                  isDarkCard={isDone && isBlackMage}
                 />
               )}
             </div>

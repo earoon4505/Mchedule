@@ -9,6 +9,7 @@ import {
   ALL_TASKS_MAP, 
   WEEKLY_BOSSES, 
   DAILY_BOSSES,
+  SEASONAL_BOSS_GROUP_DEFINITIONS,
   BOSS_GROUP_DEFINITIONS,
   DAILY_BOSS_GROUP_DEFINITIONS,
   ARCANE_DAILY_QUESTS,
@@ -16,7 +17,8 @@ import {
   DAILY_OTHER, 
   WEEKLY_QUESTS, 
   EPIC_DUNGEONS, 
-  WEEKLY_GUILD_AND_MISC 
+  WEEKLY_GUILD_AND_MISC,
+  getEffectiveWeeklyBossThreshold
 } from '../data/defaultTasks';
 
 /**
@@ -326,9 +328,12 @@ export function findBossTaskId(contentName: string, difficulty?: string): string
   }
 
   // 4) 명시적 보스 그룹 식별 (우선순위가 높은 특정 보스들 먼저 처리)
+  const ALL_WEEKLY_BOSS_GROUPS = [...SEASONAL_BOSS_GROUP_DEFINITIONS, ...BOSS_GROUP_DEFINITIONS];
   let matchedGroup: typeof BOSS_GROUP_DEFINITIONS[0] | undefined;
 
-  if (normName.includes('진힐라') || (normName.includes('진') && normName.includes('힐라'))) {
+  if (normName.includes('힐데')) {
+    matchedGroup = SEASONAL_BOSS_GROUP_DEFINITIONS.find((g) => g.baseName === '힐데');
+  } else if (normName.includes('진힐라') || (normName.includes('진') && normName.includes('힐라'))) {
     matchedGroup = BOSS_GROUP_DEFINITIONS.find((g) => g.baseName === '진 힐라');
   } else if (normName.includes('가디언엔젤슬라임') || normName.includes('가엔슬') || normName.includes('슬라임')) {
     matchedGroup = BOSS_GROUP_DEFINITIONS.find((g) => g.baseName === '가디언 엔젤 슬라임');
@@ -346,7 +351,7 @@ export function findBossTaskId(contentName: string, difficulty?: string): string
     matchedGroup = BOSS_GROUP_DEFINITIONS.find((g) => g.baseName === '반반');
   } else {
     // 일반적인 baseName 매칭 (길이가 긴 보스 이름부터 정렬하여 매칭)
-    const sortedGroups = [...BOSS_GROUP_DEFINITIONS].sort(
+    const sortedGroups = [...ALL_WEEKLY_BOSS_GROUPS].sort(
       (a, b) => b.baseName.length - a.baseName.length
     );
     matchedGroup = sortedGroups.find((g) => {
@@ -1822,8 +1827,7 @@ export function getCharacterCompletionStatus(
   const isWeeklyAllDone = weeklyTotal === 0 ? true : weeklyDone >= weeklyTotal;
 
   // 4. 주간 보스
-  const selectedBossCount = (char.selectedBossIds || []).length;
-  const bossThreshold = selectedBossCount === 0 ? 0 : (char.weeklyBossThreshold ?? Math.min(12, selectedBossCount));
+  const bossThreshold = getEffectiveWeeklyBossThreshold(char);
   const clearedBossCount = WEEKLY_BOSSES.filter((b) => !!rec?.weeklyBosses?.[b.id]?.completed).length;
   const isBossAllDone = bossThreshold === 0 ? true : clearedBossCount >= bossThreshold;
 

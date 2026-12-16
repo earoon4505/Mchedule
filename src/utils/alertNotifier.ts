@@ -280,15 +280,15 @@ export class ChimeLoopController {
 }
 
 /**
- * 팝업 최초 1회 발동 여부를 추적하기 위한 현재 활성 사이클 고유 키 생성
+ * 팝업 최초 1회 발동 여부를 추적하기 위한 현재 활성 사이클 개별 고유 키 목록 생성
  * (주의: 사용자의 체크/완료 여부와 무관하게 순수 '시간대 윈도우' 기준으로만 생성되어 체크 토글 시 키가 변하지 않음)
  */
-export function getActiveAlertCycleKey(
+export function getActiveAlertCycleKeys(
   notifier: NotificationSettings,
   activeMap: ResetAlertActiveMap,
   charactersOrCustom: CharacterInfo[] | boolean = [],
   now = new Date()
-): string {
+): string[] {
   const parts: string[] = [];
   if (activeMap.daily) {
     parts.push(`daily_${getKSTDailyKey(now)}`);
@@ -317,8 +317,8 @@ export function getActiveAlertCycleKey(
         if (ct.resetType === 'none') continue;
         const secUntilReset = getSecondsUntilCustomTaskReset(ct, now);
         if (secUntilReset > 0 && secUntilReset <= effectiveThresholdSec) {
-          // 다음 리셋 시각 기준 고유 윈도우 키 (분 단위)
-          const resetTimeMinuteTimestamp = Math.floor((now.getTime() + secUntilReset * 1000) / 60000);
+          // 다음 리셋 시각 기준 고유 윈도우 키 (초 단위 버림으로 인한 1분 경계 오차 방지를 위해 반올림 적용)
+          const resetTimeMinuteTimestamp = Math.round((now.getTime() + secUntilReset * 1000) / 60000);
           customTimeKeys.add(`custom_${ct.resetType}_${resetTimeMinuteTimestamp}`);
         }
       }
@@ -332,5 +332,17 @@ export function getActiveAlertCycleKey(
     parts.push(`custom_${getKSTDailyKey(now)}_${kst.getUTCHours()}`);
   }
 
-  return parts.join('|');
+  return parts;
+}
+
+/**
+ * 하위 호환용 단일 문자열 사이클 키 반환
+ */
+export function getActiveAlertCycleKey(
+  notifier: NotificationSettings,
+  activeMap: ResetAlertActiveMap,
+  charactersOrCustom: CharacterInfo[] | boolean = [],
+  now = new Date()
+): string {
+  return getActiveAlertCycleKeys(notifier, activeMap, charactersOrCustom, now).join('|');
 }

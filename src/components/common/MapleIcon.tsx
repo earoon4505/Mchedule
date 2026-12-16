@@ -55,6 +55,7 @@ const ICON_NAME_MAP: Record<string, string> = {
   '림보': '림보',
   '발드릭스': '발드릭스',
   '유피테르': '유피테르',
+  '힐데': '힐데',
   '검은 마법사': '검은 마법사',
   '검은마법사': '검은 마법사',
 
@@ -241,6 +242,9 @@ const TASK_ID_MAP: Record<string, string> = {
   'boss_normal_jupiter': '유피테르',
   'boss_hard_jupiter': '유피테르',
   'boss_extreme_jupiter': '유피테르',
+  'boss_normal_hilde': '힐데',
+  'boss_hard_hilde': '힐데',
+  'boss_extreme_hilde': '힐데',
   'boss_black_mage_hard': '검은 마법사',
   'boss_black_mage_extreme': '검은 마법사',
   'black_mage': '검은 마법사',

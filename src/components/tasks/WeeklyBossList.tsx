@@ -7,11 +7,10 @@ import {
   Flame,
   Crown,
   ChevronDown,
-  ChevronUp,
-  Sparkles
+  ChevronUp
 } from 'lucide-react';
 import { CharacterInfo, CharacterProgressRecord, TaskItem } from '../../types';
-import { WEEKLY_BOSSES } from '../../data/defaultTasks';
+import { WEEKLY_BOSSES, getEffectiveWeeklyBossThreshold } from '../../data/defaultTasks';
 import { playCheckSound } from '../../utils/notifications';
 import { MapleIcon } from '../common/MapleIcon';
 import { BossScheduleCard } from './BossScheduleCard';
@@ -55,10 +54,12 @@ export const WeeklyBossList: React.FC<WeeklyBossListProps> = React.memo(({
     }
   };
 
-  // 1. 등록된 주간 보스 목록
+  // 1. 등록된 주간 보스 목록 (시즌 보스 / 일반 주간 보스 분리)
   const selectedBosses: TaskItem[] = WEEKLY_BOSSES.filter((boss) =>
     (character.selectedBossIds || []).includes(boss.id)
   );
+  const selectedSeasonalBosses: TaskItem[] = selectedBosses.filter((boss) => boss.isSeasonal);
+  const selectedRegularBosses: TaskItem[] = selectedBosses.filter((boss) => !boss.isSeasonal);
 
   // 2. 등록되어 있지 않지만 인게임 처치(동기화/체크)된 미선택 처치 보스 목록
   const unselectedClearedBosses: TaskItem[] = WEEKLY_BOSSES.filter((boss) =>
@@ -71,8 +72,7 @@ export const WeeklyBossList: React.FC<WeeklyBossListProps> = React.memo(({
   );
 
   const clearedCount = allClearedBosses.length;
-  const selectedBossCount = (character.selectedBossIds || []).length;
-  const threshold = selectedBossCount === 0 ? 0 : (character.weeklyBossThreshold ?? Math.min(12, selectedBossCount));
+  const threshold = getEffectiveWeeklyBossThreshold(character);
   const isAllCompleted = threshold === 0 ? true : clearedCount >= threshold;
   const progressRatio = threshold > 0 ? Math.min(1, clearedCount / threshold) : 0;
   const progressPercent = Math.min(100, Math.round(progressRatio * 100));
@@ -241,8 +241,25 @@ export const WeeklyBossList: React.FC<WeeklyBossListProps> = React.memo(({
             </div>
           ) : (
             <div className="space-y-4">
-              {/* 1. 등록된 주간 보스 항목 */}
-              {selectedBosses.length > 0 && (
+              {/* 1-1. 등록된 시즌 보스 항목 (챌린저스 월드 등 최상단 분리) */}
+              {selectedSeasonalBosses.length > 0 && (
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <span className="w-4 h-4 inline-flex items-center justify-center text-[14px] font-black text-orange-500 dark:text-orange-400 leading-none select-none flex-shrink-0">
+                      S
+                    </span>
+                    <h5 className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                      시즌 보스
+                    </h5>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5">
+                    {selectedSeasonalBosses.map((boss) => renderBossCard(boss, false))}
+                  </div>
+                </div>
+              )}
+
+              {/* 1-2. 등록된 일반 주간 보스 항목 */}
+              {selectedRegularBosses.length > 0 && (
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-2">
                     <Crown className="w-4 h-4 text-purple-700 dark:text-purple-400 flex-shrink-0" />
@@ -251,7 +268,7 @@ export const WeeklyBossList: React.FC<WeeklyBossListProps> = React.memo(({
                     </h5>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5">
-                    {selectedBosses.map((boss) => renderBossCard(boss, false))}
+                    {selectedRegularBosses.map((boss) => renderBossCard(boss, false))}
                   </div>
                 </div>
               )}

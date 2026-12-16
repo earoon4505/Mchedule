@@ -26,6 +26,7 @@ export interface TaskItem {
   mesoValue?: number; // 주간 보스 결정석 가격
   difficulty?: 'easy' | 'normal' | 'hard' | 'chaos' | 'extreme';
   description?: string;
+  isSeasonal?: boolean; // 시즌 한정 보스 여부 (예: 챌린저스 월드 시즌 보스)
 }
 
 export interface CharacterInfo {
@@ -46,7 +47,7 @@ export interface CharacterInfo {
   apiKeyId?: string; // 소속된 API 키 식별자 (다계정 분리 지원)
   apiKeyAlias?: string; // 소속된 API 키 별칭 캐시 (PiP 및 오프라인 고속 표시 지원)
   customTasks?: CustomTask[]; // 캐릭터별 커스텀 스케줄 목록
-  weeklyBossThreshold?: number; // 주간 보스 완료 기준 마리수 (기본 12, 0~12)
+  weeklyBossThreshold?: number; // 주간 보스 완료 기준 마리수 (일반 월드 기본 12 / 챌린저스 월드 기본 13, 0~13)
   combatPower?: string; // 넥슨 Open API 공식 전투력
   arcaneForce?: number; // 캐릭터 아케인포스
   authenticForce?: number; // 캐릭터 어센틱포스

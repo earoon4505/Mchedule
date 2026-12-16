@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { BlackMageSilhouetteIcon } from '../common/BlackMageIcon';
 import { CharacterInfo, CharacterProgressRecord, AppSettings, PipSettings, ApiKeyItem } from '../../types';
-import { WEEKLY_BOSSES, EPIC_DUNGEONS, DAILY_BOSSES, BLACK_MAGE_BOSS } from '../../data/defaultTasks';
+import { WEEKLY_BOSSES, EPIC_DUNGEONS, DAILY_BOSSES, BLACK_MAGE_BOSS, getEffectiveWeeklyBossThreshold } from '../../data/defaultTasks';
 import { MapleIcon } from '../common/MapleIcon';
 import { 
   ALL_COMMON_CONTENTS, 
@@ -463,8 +463,7 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = React.memo(({
       doneWeeklyTasks += weeklyTaskIds.filter((id) => rec?.weeklyTasks?.[id]?.completed).length;
 
       // 4. 주간 보스 통계 & 결정석 메소
-      const selectedBossCount = (char.selectedBossIds || []).length;
-      const bossThreshold = selectedBossCount === 0 ? 0 : (char.weeklyBossThreshold ?? Math.min(12, selectedBossCount));
+      const bossThreshold = getEffectiveWeeklyBossThreshold(char);
       const allClearedBosses = WEEKLY_BOSSES.filter((b) => rec?.weeklyBosses?.[b.id]?.completed);
       const clearedCount = allClearedBosses.length;
 

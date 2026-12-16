@@ -58,6 +58,7 @@ export const WEEKLY_GUILD_AND_MISC: TaskItem[] = [
 export interface BossGroupDefinition {
   baseName: string;
   icon: string;
+  isSeasonal?: boolean;
   difficulties: Array<{
     id: string;
     difficulty: 'easy' | 'normal' | 'hard' | 'chaos' | 'extreme';
@@ -65,6 +66,44 @@ export interface BossGroupDefinition {
     mesoValue: number;
   }>;
 }
+
+// 챌린저스 월드 판별 및 월드별 주간 보스 완료 기준(최대/기본값) 헬퍼
+export function isChallengersWorld(worldName?: string): boolean {
+  if (!worldName) return false;
+  return worldName.includes('챌린저스');
+}
+
+export function getMaxWeeklyBossThreshold(worldName?: string): number {
+  return isChallengersWorld(worldName) ? 13 : 12;
+}
+
+export function getEffectiveWeeklyBossThreshold(character: {
+  worldName?: string;
+  selectedBossIds?: string[];
+  weeklyBossThreshold?: number;
+}): number {
+  const selectedBossCount = (character.selectedBossIds || []).length;
+  if (selectedBossCount === 0) return 0;
+  const maxThreshold = getMaxWeeklyBossThreshold(character.worldName);
+  if (character.weeklyBossThreshold !== undefined && character.weeklyBossThreshold !== null) {
+    return Math.min(maxThreshold, Math.max(0, character.weeklyBossThreshold));
+  }
+  return Math.min(maxThreshold, selectedBossCount);
+}
+
+// 시즌 보스 그룹화 정의 (챌린저스 월드 전용 시즌 보스)
+export const SEASONAL_BOSS_GROUP_DEFINITIONS: BossGroupDefinition[] = [
+  {
+    baseName: '힐데',
+    icon: '⚔️',
+    isSeasonal: true,
+    difficulties: [
+      { id: 'boss_normal_hilde', difficulty: 'normal', label: '노말', mesoValue: 300000000 },
+      { id: 'boss_hard_hilde', difficulty: 'hard', label: '하드', mesoValue: 450000000 },
+      { id: 'boss_extreme_hilde', difficulty: 'extreme', label: '익스트림', mesoValue: 750000000 },
+    ],
+  },
+];
 
 export const BOSS_GROUP_DEFINITIONS: BossGroupDefinition[] = [
   {
@@ -393,8 +432,8 @@ export const DAILY_BOSSES: TaskItem[] = DAILY_BOSS_GROUP_DEFINITIONS.flatMap((gr
   }))
 );
 
-// 개별 WEEKLY_BOSSES 배열 생성
-export const WEEKLY_BOSSES: TaskItem[] = BOSS_GROUP_DEFINITIONS.flatMap((group) =>
+// 개별 SEASONAL_BOSSES 배열 생성
+export const SEASONAL_BOSSES: TaskItem[] = SEASONAL_BOSS_GROUP_DEFINITIONS.flatMap((group) =>
   group.difficulties.map((diff) => ({
     id: diff.id,
     name: group.baseName,
@@ -404,8 +443,26 @@ export const WEEKLY_BOSSES: TaskItem[] = BOSS_GROUP_DEFINITIONS.flatMap((group) 
     mesoValue: diff.mesoValue,
     icon: group.icon,
     resetType: 'weekly_thu' as const,
+    isSeasonal: true,
   }))
 );
+
+// 개별 WEEKLY_BOSSES 배열 생성 (시즌 보스 포함, 정렬 시 시즌 보스가 최상단에 위치)
+export const WEEKLY_BOSSES: TaskItem[] = [
+  ...SEASONAL_BOSSES,
+  ...BOSS_GROUP_DEFINITIONS.flatMap((group) =>
+    group.difficulties.map((diff) => ({
+      id: diff.id,
+      name: group.baseName,
+      category: 'weekly_boss' as const,
+      type: 'boolean' as const,
+      difficulty: diff.difficulty,
+      mesoValue: diff.mesoValue,
+      icon: group.icon,
+      resetType: 'weekly_thu' as const,
+    }))
+  ),
+];
 
 // 월간 보스 - 검은 마법사 정의 (하드: 4.65억, 익스트림: 56.8억)
 export const BLACK_MAGE_BOSS = {

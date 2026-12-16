@@ -24,9 +24,12 @@ import {
   WEEKLY_QUESTS, 
   WEEKLY_GUILD_AND_MISC,
   WEEKLY_BOSSES,
+  SEASONAL_BOSS_GROUP_DEFINITIONS,
   BOSS_GROUP_DEFINITIONS,
   DAILY_BOSS_GROUP_DEFINITIONS,
-  BLACK_MAGE_BOSS
+  BLACK_MAGE_BOSS,
+  isChallengersWorld,
+  getMaxWeeklyBossThreshold
 } from '../../data/defaultTasks';
 import { fetchNexonSchedulerState } from '../../services/api';
 import { 
@@ -86,12 +89,20 @@ export const ContentConfigModal: React.FC<ContentConfigModalProps> = ({
     }
   }, [activeTab, isOpen]);
 
+  const isChallengers = isChallengersWorld(character?.worldName);
+  const maxBossThreshold = getMaxWeeklyBossThreshold(character?.worldName);
+
   useEffect(() => {
     if (character) {
+      const charMaxThreshold = getMaxWeeklyBossThreshold(character.worldName);
       setEnabledTaskIds([...(character.enabledTaskIds || [])]);
       setSelectedBossIds([...(character.selectedBossIds || [])]);
       setSelectedDailyBossIds([...(character.selectedDailyBossIds || [])]);
-      setWeeklyBossThreshold(character.weeklyBossThreshold ?? 12);
+      setWeeklyBossThreshold(
+        character.weeklyBossThreshold !== undefined
+          ? Math.min(charMaxThreshold, character.weeklyBossThreshold)
+          : charMaxThreshold
+      );
       setSelectedBlackMageId(character.selectedBlackMageId ?? null);
       setCustomTasks([...(character.customTasks || [])]);
       setImportStatusMsg(null);
@@ -388,8 +399,8 @@ export const ContentConfigModal: React.FC<ContentConfigModalProps> = ({
               </span>
               <button
                 type="button"
-                onClick={() => setWeeklyBossThreshold((prev) => Math.min(12, prev + 1))}
-                disabled={weeklyBossThreshold >= 12}
+                onClick={() => setWeeklyBossThreshold((prev) => Math.min(maxBossThreshold, prev + 1))}
+                disabled={weeklyBossThreshold >= maxBossThreshold}
                 className="w-6 h-6 rounded-lg bg-th-pill-soft hover:bg-th-pill-hover text-slate-700 dark:text-slate-200 border border-th-border-pill flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed text-xs font-bold shadow-xs transition-colors cursor-pointer"
                 title="완료 기준 1마리 증가"
               >
@@ -421,8 +432,8 @@ export const ContentConfigModal: React.FC<ContentConfigModalProps> = ({
               </span>
               <button
                 type="button"
-                onClick={() => setWeeklyBossThreshold((prev) => Math.min(12, prev + 1))}
-                disabled={weeklyBossThreshold >= 12}
+                onClick={() => setWeeklyBossThreshold((prev) => Math.min(maxBossThreshold, prev + 1))}
+                disabled={weeklyBossThreshold >= maxBossThreshold}
                 className="w-6 h-6 rounded-lg bg-th-pill-soft active:scale-95 text-slate-700 dark:text-slate-200 border border-th-border-pill flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed text-xs font-bold shadow-xs"
               >
                 <Plus className="w-3 h-3" />
@@ -678,71 +689,150 @@ export const ContentConfigModal: React.FC<ContentConfigModalProps> = ({
             </div>
           )}
 
-          {/* 4. 주간 보스 설정 탭 (한 줄 정리 & 보스당 1개 난이도 체크 - purple 테마) */}
+          {/* 4. 주간 보스 설정 탭 (챌린저스 월드 전용 시즌 보스 상단 분리 + 일반 주간 보스 섹션) */}
           {activeTab === 'bosses' && (
-            <div className="space-y-1.5 pt-1">
-              {/* 보스 단일 행(Row) 리스트 */}
-              {BOSS_GROUP_DEFINITIONS.map((group) => {
-                  const groupIds = group.difficulties.map((d) => d.id);
-                  const selectedInGroup = group.difficulties.find((d) => selectedBossIds.includes(d.id));
-                  const isAnySelectedInGroup = !!selectedInGroup;
+            <div className="space-y-5 pt-1">
+              {/* 4-1. 시즌 보스 섹션 (챌린저스 월드 소속 캐릭터에게만 최상단 노출) */}
+              {isChallengers && (
+                <div className="space-y-2">
+                  <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    시즌 보스
+                  </h4>
+                  <div className="space-y-1.5">
+                    {SEASONAL_BOSS_GROUP_DEFINITIONS.map((group) => {
+                      const groupIds = group.difficulties.map((d) => d.id);
+                      const selectedInGroup = group.difficulties.find((d) => selectedBossIds.includes(d.id));
+                      const isAnySelectedInGroup = !!selectedInGroup;
 
-                  return (
-                    <div
-                      key={group.baseName}
-                      className={`p-3 sm:px-4 sm:py-2.5 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-2 ${
-                        isAnySelectedInGroup
-                          ? 'bg-purple-50/60 dark:bg-purple-950/20 border-purple-300/80 dark:border-purple-800/80 shadow-xs'
-                          : 'bg-th-card border-th-border-card hover:border-th-border-strong dark:hover:border-th-border-pill'
-                      }`}
-                    >
-                      {/* 좌측: 보스 아이콘 및 이름 & 선택된 난이도 결정석 메소 가격 */}
-                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                        <MapleIcon name={group.baseName} icon={group.icon} fallback="💀" className="w-10 h-10 sm:w-12 sm:h-12 object-contain flex-shrink-0" />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                            <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                              {group.baseName}
-                            </span>
-                            {selectedInGroup && (
-                              <span className="text-[10px] sm:text-[11px] font-mono font-bold text-purple-700 dark:text-purple-400 bg-purple-100/70 dark:bg-purple-950/70 px-1.5 sm:px-2 py-0.5 rounded-md border border-purple-300/80 dark:border-purple-800/80 truncate">
-                                {selectedInGroup.mesoValue >= 100000000
-                                  ? `${(selectedInGroup.mesoValue / 100000000).toLocaleString(undefined, { minimumFractionDigits: selectedInGroup.mesoValue % 100000000 === 0 ? 0 : 2, maximumFractionDigits: 2 })}억 메소`
-                                  : `${(selectedInGroup.mesoValue / 10000).toLocaleString()}만 메소`
-                                }
-                              </span>
-                            )}
+                      return (
+                        <div
+                          key={group.baseName}
+                          className={`p-3 sm:px-4 sm:py-2.5 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-2 ${
+                            isAnySelectedInGroup
+                              ? 'bg-orange-50/70 dark:bg-orange-950/25 border-orange-300/90 dark:border-orange-800/80 shadow-xs'
+                              : 'bg-th-card border-th-border-card hover:border-orange-300/80 dark:hover:border-orange-800/80'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                            <MapleIcon name={group.baseName} icon={group.icon} fallback="⚔️" className="w-10 h-10 sm:w-12 sm:h-12 object-contain flex-shrink-0" />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                                <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                                  {group.baseName}
+                                </span>
+                                {selectedInGroup && selectedInGroup.mesoValue > 0 && (
+                                  <span className="text-[10px] sm:text-[11px] font-mono font-bold text-orange-700 dark:text-orange-400 bg-orange-100/70 dark:bg-orange-950/70 px-1.5 sm:px-2 py-0.5 rounded-md border border-orange-300/80 dark:border-orange-800/80 truncate">
+                                    {selectedInGroup.mesoValue >= 100000000
+                                      ? `${(selectedInGroup.mesoValue / 100000000).toLocaleString(undefined, { minimumFractionDigits: selectedInGroup.mesoValue % 100000000 === 0 ? 0 : 2, maximumFractionDigits: 2 })}억 메소`
+                                      : `${(selectedInGroup.mesoValue / 10000).toLocaleString()}만 메소`
+                                    }
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full sm:w-auto">
+                            {group.difficulties.map((diff) => {
+                              const isSelected = selectedBossIds.includes(diff.id);
+
+                              return (
+                                <button
+                                  key={diff.id}
+                                  type="button"
+                                  onClick={() => handleToggleBossDifficulty(groupIds, diff.id)}
+                                  className={`w-full sm:w-[82px] py-1.5 rounded-lg text-xs font-bold border transition-all flex items-center justify-center gap-1.5 flex-shrink-0 cursor-pointer active:scale-95 ${getDifficultyBadgeStyle(diff.difficulty, isSelected)}`}
+                                >
+                                  <span className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center text-[10px] flex-shrink-0 ${
+                                    isSelected
+                                      ? 'bg-white text-slate-900 border-white'
+                                      : 'border-th-border-strong'
+                                  }`}>
+                                    {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                                  </span>
+                                  <span className="truncate">{diff.label}</span>
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
-                      </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
-                      {/* 우측: 난이도별 체크박스 / 토글 버튼 그룹 (모바일: 2열 균등 분할 그리드 / 데스크톱: w-[82px] 가로 정렬 유지) */}
-                      <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full sm:w-auto">
-                        {group.difficulties.map((diff) => {
-                          const isSelected = selectedBossIds.includes(diff.id);
+              {/* 4-2. 일반 주간 보스 섹션 */}
+              <div className={`space-y-2 ${isChallengers ? 'pt-1' : ''}`}>
+                {isChallengers && (
+                  <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    주간 보스
+                  </h4>
+                )}
+                <div className="space-y-1.5">
+                  {BOSS_GROUP_DEFINITIONS.map((group) => {
+                    const groupIds = group.difficulties.map((d) => d.id);
+                    const selectedInGroup = group.difficulties.find((d) => selectedBossIds.includes(d.id));
+                    const isAnySelectedInGroup = !!selectedInGroup;
 
-                          return (
-                            <button
-                              key={diff.id}
-                              type="button"
-                              onClick={() => handleToggleBossDifficulty(groupIds, diff.id)}
-                              className={`w-full sm:w-[82px] py-1.5 rounded-lg text-xs font-bold border transition-all flex items-center justify-center gap-1.5 flex-shrink-0 cursor-pointer active:scale-95 ${getDifficultyBadgeStyle(diff.difficulty, isSelected)}`}
-                            >
-                              <span className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center text-[10px] flex-shrink-0 ${
-                                isSelected 
-                                  ? 'bg-white text-slate-900 border-white' 
-                                  : 'border-th-border-strong'
-                              }`}>
-                                {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                    return (
+                      <div
+                        key={group.baseName}
+                        className={`p-3 sm:px-4 sm:py-2.5 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-2 ${
+                          isAnySelectedInGroup
+                            ? 'bg-purple-50/60 dark:bg-purple-950/20 border-purple-300/80 dark:border-purple-800/80 shadow-xs'
+                            : 'bg-th-card border-th-border-card hover:border-th-border-strong dark:hover:border-th-border-pill'
+                        }`}
+                      >
+                        {/* 좌측: 보스 아이콘 및 이름 & 선택된 난이도 결정석 메소 가격 */}
+                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                          <MapleIcon name={group.baseName} icon={group.icon} fallback="💀" className="w-10 h-10 sm:w-12 sm:h-12 object-contain flex-shrink-0" />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                              <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                                {group.baseName}
                               </span>
-                              <span className="truncate">{diff.label}</span>
-                            </button>
-                          );
-                        })}
+                              {selectedInGroup && selectedInGroup.mesoValue > 0 && (
+                                <span className="text-[10px] sm:text-[11px] font-mono font-bold text-purple-700 dark:text-purple-400 bg-purple-100/70 dark:bg-purple-950/70 px-1.5 sm:px-2 py-0.5 rounded-md border border-purple-300/80 dark:border-purple-800/80 truncate">
+                                  {selectedInGroup.mesoValue >= 100000000
+                                    ? `${(selectedInGroup.mesoValue / 100000000).toLocaleString(undefined, { minimumFractionDigits: selectedInGroup.mesoValue % 100000000 === 0 ? 0 : 2, maximumFractionDigits: 2 })}억 메소`
+                                    : `${(selectedInGroup.mesoValue / 10000).toLocaleString()}만 메소`
+                                  }
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 우측: 난이도별 체크박스 / 토글 버튼 그룹 (모바일: 2열 균등 분할 그리드 / 데스크톱: w-[82px] 가로 정렬 유지) */}
+                        <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full sm:w-auto">
+                          {group.difficulties.map((diff) => {
+                            const isSelected = selectedBossIds.includes(diff.id);
+
+                            return (
+                              <button
+                                key={diff.id}
+                                type="button"
+                                onClick={() => handleToggleBossDifficulty(groupIds, diff.id)}
+                                className={`w-full sm:w-[82px] py-1.5 rounded-lg text-xs font-bold border transition-all flex items-center justify-center gap-1.5 flex-shrink-0 cursor-pointer active:scale-95 ${getDifficultyBadgeStyle(diff.difficulty, isSelected)}`}
+                              >
+                                <span className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center text-[10px] flex-shrink-0 ${
+                                  isSelected 
+                                    ? 'bg-white text-slate-900 border-white' 
+                                    : 'border-th-border-strong'
+                                }`}>
+                                  {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                                </span>
+                                <span className="truncate">{diff.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           )}
 
