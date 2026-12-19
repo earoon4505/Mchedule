@@ -113,7 +113,7 @@ export const ContentConfigModal: React.FC<ContentConfigModalProps> = ({
 
   // 게임 내 등록된 스케줄러 목록 불러오기 (/scheduler/character-state)
   const handleImportInGameScheduler = async () => {
-    if (!character.ocid || character.ocid.startsWith('manual_')) {
+    if (!character.ocid) {
       alert('NEXON API로 연동된 캐릭터만 게임 내 스케줄러를 불러올 수 있습니다.');
       return;
     }
@@ -290,7 +290,7 @@ export const ContentConfigModal: React.FC<ContentConfigModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2 flex-shrink-0">
-            {character.ocid && !character.ocid.startsWith('manual_') && (
+            {character.ocid && (
               <button
                 onClick={handleImportInGameScheduler}
                 disabled={isImporting}

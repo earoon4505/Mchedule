@@ -937,8 +937,7 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = React.memo(({
         return (
           <div className="space-y-2.5 pt-1">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-200 text-xs">
-                <Sparkles className="w-3.5 h-3.5 text-orange-500" />
+              <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-200 text-sm">
                 <span>계정 컨텐츠</span>
                 {accountAlertStatus?.hasAlert && (
                   <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-red-500 text-white animate-pulse shadow-2xs">
@@ -1158,8 +1157,7 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = React.memo(({
       {mobileMode !== 'common' && (
         <div className="p-4 flex items-center justify-between gap-2 pb-3">
           <div className="flex items-center gap-2 min-w-0">
-            <BarChart3 className="w-4 h-4 text-orange-500 flex-shrink-0" />
-            <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider truncate">
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 tracking-tight truncate">
               진행 현황
             </h3>
           </div>
@@ -1234,7 +1232,6 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = React.memo(({
             {/* 모달 헤더 */}
             <div className="p-4 border-b border-th-border-panel bg-th-panel flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-orange-500" />
                 <h3 className="font-bold text-sm text-slate-900 dark:text-white">
                   진행 현황 UI 편집
                 </h3>
@@ -1354,7 +1351,6 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = React.memo(({
             {/* 모달 헤더 (요구사항 8: X 버튼 제거) */}
             <div className="p-4 border-b border-th-border-panel bg-th-panel flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-orange-500" />
                 <h3 className="font-bold text-sm text-slate-900 dark:text-white">
                   계정 컨텐츠 편집
                 </h3>

@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { 
   BookOpen, 
   ArrowLeft, 
+  ArrowUp,
   Key, 
   RefreshCw, 
   ShieldCheck, 
@@ -14,10 +15,19 @@ import {
   Package, 
   Plus, 
   ExternalLink,
-  Sparkles
+  Sparkles,
+  Search,
+  Calculator,
+  Megaphone
 } from 'lucide-react';
 import { APP_LOGO_SRC, onLogoError } from '../utils/image';
 import { AdSenseBanner } from '../components/ads/AdSenseBanner';
+import { navigateSpa } from '../components/common/SubContentNav';
+import {
+  SYMBOL_REGIONS,
+  formatKoreanMeso,
+  getRequiredSymbolsForNextLevel,
+} from '../data/symbolData';
 
 /**
  * 메케줄 공식 이용 가이드 (/guide)
@@ -28,6 +38,9 @@ import { AdSenseBanner } from '../components/ads/AdSenseBanner';
  * 3. 듀얼 플랫폼 호환 및 스크롤 완벽 지원
  */
 export const GuidePage: React.FC = () => {
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
   useEffect(() => {
     document.title = '메케줄 가이드 - MapleSchedule';
     window.scrollTo(0, 0);
@@ -39,6 +52,51 @@ export const GuidePage: React.FC = () => {
     };
   }, []);
 
+  // symbolData.ts 단일 원본에서 만렙 필요 심볼·총 강화 비용을 산출해 심볼 계산기와 수치 불일치를 원천 방지합니다.
+  const symbolSummaryRows = useMemo(() => {
+    return SYMBOL_REGIONS.map((region) => {
+      let requiredSymbols = 0;
+      for (let lv = 1; lv < region.maxLevel; lv++) {
+        requiredSymbols += getRequiredSymbolsForNextLevel(region.category, lv);
+      }
+      const totalMeso = region.levelUpMesoCosts.reduce((sum, cost) => sum + cost, 0);
+      const categoryLabel =
+        region.category === 'arcane'
+          ? '아케인'
+          : region.category === 'authentic'
+            ? '어센틱'
+            : region.category === 'grand_authentic'
+              ? '그랜드 어센틱'
+              : '프라임 어센틱';
+      return {
+        id: region.id,
+        category: region.category,
+        categoryLabel,
+        name: region.name,
+        minLevel: region.minLevel,
+        maxLevel: region.maxLevel,
+        requiredSymbols,
+        totalMeso,
+      };
+    });
+  }, []);
+
+  const arcaneTotalMeso = useMemo(
+    () =>
+      symbolSummaryRows
+        .filter((r) => r.category === 'arcane')
+        .reduce((sum, r) => sum + r.totalMeso, 0),
+    [symbolSummaryRows]
+  );
+
+  const authenticTotalMeso = useMemo(
+    () =>
+      symbolSummaryRows
+        .filter((r) => r.category === 'authentic')
+        .reduce((sum, r) => sum + r.totalMeso, 0),
+    [symbolSummaryRows]
+  );
+
   const navigateToHome = (e: React.MouseEvent) => {
     e.preventDefault();
     if (window.location.pathname !== '/') {
@@ -47,8 +105,20 @@ export const GuidePage: React.FC = () => {
     }
   };
 
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    setShowScrollTop(e.currentTarget.scrollTop > 320);
+  };
+
+  const scrollToTop = () => {
+    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <div className="h-[100dvh] w-full overflow-y-auto overflow-x-hidden bg-th-canvas text-slate-800 dark:text-slate-100 flex flex-col font-sans selection:bg-orange-500 selection:text-white custom-scrollbar">
+    <div
+      ref={scrollContainerRef}
+      onScroll={handleScroll}
+      className="h-[100dvh] w-full overflow-y-auto overflow-x-hidden bg-th-canvas text-slate-800 dark:text-slate-100 flex flex-col font-sans selection:bg-orange-500 selection:text-white custom-scrollbar"
+    >
       
       {/* 1. 상단 글로벌 네비게이션 헤더 */}
       <header className="sticky top-0 z-40 bg-th-panel/95 backdrop-blur-md border-b border-th-border-panel shadow-2xs">
@@ -139,6 +209,27 @@ export const GuidePage: React.FC = () => {
               <span className="flex items-center gap-2">
                 <span className="w-4 text-orange-500 font-bold text-[11px]">04</span>
                 <span>100% 로컬 보안 원칙</span>
+              </span>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+            </a>
+            <a href="#section-5" className="p-2 rounded-xl hover:bg-th-pill-soft text-slate-700 dark:text-slate-300 flex items-center justify-between transition-colors">
+              <span className="flex items-center gap-2">
+                <span className="w-4 text-orange-500 font-bold text-[11px]">05</span>
+                <span>추가 메뉴 사용법 (캐릭터·심볼·이벤트·공지)</span>
+              </span>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+            </a>
+            <a href="#section-6" className="p-2 rounded-xl hover:bg-th-pill-soft text-slate-700 dark:text-slate-300 flex items-center justify-between transition-colors">
+              <span className="flex items-center gap-2">
+                <span className="w-4 text-orange-500 font-bold text-[11px]">06</span>
+                <span>심볼 비용 요약표 & 메소 효율 원리</span>
+              </span>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+            </a>
+            <a href="#section-7" className="p-2 rounded-xl hover:bg-th-pill-soft text-slate-700 dark:text-slate-300 flex items-center justify-between transition-colors sm:col-span-2">
+              <span className="flex items-center gap-2">
+                <span className="w-4 text-orange-500 font-bold text-[11px]">07</span>
+                <span>일일 · 주간 · 월간 초기화(리셋) 시간표</span>
               </span>
               <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
             </a>
@@ -457,42 +548,287 @@ export const GuidePage: React.FC = () => {
           </div>
         </section>
 
+        {/* ================= 섹션 5: 추가 메뉴 사용법 ================= */}
+        <section id="section-5" className="space-y-4 pt-2">
+          <div className="flex items-center gap-2.5 pb-2 border-b border-th-border-panel">
+            <span className="px-2 py-0.5 rounded-md bg-orange-500 text-white font-bold text-xs">05</span>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              추가 메뉴 사용법 (캐릭터 · 심볼 · 이벤트 · 공지)
+            </h2>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            스케줄러 외에도 별도 개인 API 키 없이 바로 사용할 수 있는 4가지 웹 메뉴를 제공합니다.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <a
+              href="/character"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateSpa('/character');
+              }}
+              className="p-4 sm:p-5 rounded-2xl bg-th-card border border-th-border-card hover:border-orange-300 dark:hover:border-orange-700/80 shadow-2xs space-y-2 transition-colors"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                  <Search className="w-4 h-4 text-orange-500 flex-shrink-0" />
+                  <span>캐릭터 정보 (/character)</span>
+                </div>
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                닉네임 검색만으로 프로필(레벨·전투력·유니온·무릉·인기도·포스)과 <strong>장착 아이템</strong>(클릭 시 상세 옵션 모달), <strong>캐시</strong>(프리셋·외형), <strong>심볼</strong>, <strong>HEXA</strong>(스탯·코어), <strong>종합 스탯·어빌리티</strong> 5개 탭을 확인할 수 있습니다.
+              </p>
+            </a>
+
+            <a
+              href="/symbol"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateSpa('/symbol');
+              }}
+              className="p-4 sm:p-5 rounded-2xl bg-th-card border border-th-border-card hover:border-orange-300 dark:hover:border-orange-700/80 shadow-2xs space-y-2 transition-colors"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                  <Calculator className="w-4 h-4 text-sky-500 flex-shrink-0" />
+                  <span>심볼 계산기 · 메소 효율 (/symbol)</span>
+                </div>
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                아케인(6종)·어센틱(6종)·그랜드(탈라하트·기어드락)·프라임(울티마 폴리스) 심볼의 <strong>보유/필요</strong> 수량과 <strong>부족한 심볼</strong>, 강화 비용을 계산합니다. 캐릭터 정보와 자동 연동되며, <strong>메소 효율</strong> 탭에서 어센틱 계열 저렴한 강화 순서와 억 단위 예산 필터를 확인할 수 있습니다.
+              </p>
+            </a>
+
+            <a
+              href="/events"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateSpa('/events');
+              }}
+              className="p-4 sm:p-5 rounded-2xl bg-th-card border border-th-border-card hover:border-orange-300 dark:hover:border-orange-700/80 shadow-2xs space-y-2 transition-colors"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                  <Calendar className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                  <span>이벤트 (/events)</span>
+                </div>
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                넥슨 공식 진행 중 이벤트를 종료 임박순으로 모아 보여줍니다. <strong>썬데이 메이플</strong> 이벤트가 진행 중일 경우 항상 첫 번째에 노란색 테두리로 강조 표시됩니다.
+              </p>
+            </a>
+
+            <a
+              href="/notices"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateSpa('/notices');
+              }}
+              className="p-4 sm:p-5 rounded-2xl bg-th-card border border-th-border-card hover:border-orange-300 dark:hover:border-orange-700/80 shadow-2xs space-y-2 transition-colors"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                  <Megaphone className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                  <span>공지사항 (/notices)</span>
+                </div>
+                <ChevronRight className="w-4 h-4 text-slate-400" />
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                기본 <strong>업데이트</strong> 탭에서 버전별 주요 변경 이력을 한눈에 볼 수 있으며, <strong>주의사항</strong> 탭에서 닉네임 변경·월드 리프·몬스터파크 API 반영 조건을 확인할 수 있습니다.
+              </p>
+            </a>
+          </div>
+        </section>
+
+        {/* ================= 섹션 6: 심볼 강화 비용·수급 요약표 & 메소 효율 원리 ================= */}
+        <section id="section-6" className="space-y-4 pt-2">
+          <div className="flex items-center gap-2.5 pb-2 border-b border-th-border-panel">
+            <span className="px-2 py-0.5 rounded-md bg-orange-500 text-white font-bold text-xs">06</span>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              심볼 강화 비용 요약표 & 메소 효율 원리
+            </h2>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            메케줄 심볼 계산기에 반영된 공식 기준 수치입니다. 아케인심볼은 30% 인하 기준이며, 모든 비용은 Lv.1에서 만렙까지 합산 금액입니다.
+          </p>
+
+          <div className="rounded-2xl bg-th-card border border-th-border-card shadow-2xs overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr className="bg-th-panel border-b border-th-border-panel text-slate-600 dark:text-slate-300">
+                    <th className="py-3 px-3.5 font-extrabold whitespace-nowrap">구분</th>
+                    <th className="py-3 px-3.5 font-extrabold whitespace-nowrap">지역 (해금 Lv.)</th>
+                    <th className="py-3 px-3 font-extrabold text-center whitespace-nowrap">만렙</th>
+                    <th className="py-3 px-3 font-extrabold text-center whitespace-nowrap">Lv.1→만렙 필요</th>
+                    <th className="py-3 px-3.5 font-extrabold text-right whitespace-nowrap">총 강화 비용</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-th-border-panel/70 text-slate-700 dark:text-slate-200">
+                  {symbolSummaryRows.map((row) => (
+                    <tr key={row.id} className="hover:bg-th-pill-soft/50 transition-colors">
+                      <td className="py-2.5 px-3.5 font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                        {row.categoryLabel}
+                      </td>
+                      <td className="py-2.5 px-3.5 font-bold whitespace-nowrap">
+                        {row.name}{' '}
+                        <span className="font-medium text-slate-400 dark:text-slate-500">
+                          (Lv.{row.minLevel})
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-3 text-center whitespace-nowrap tabular-nums">
+                        Lv.{row.maxLevel}
+                      </td>
+                      <td className="py-2.5 px-3 text-center whitespace-nowrap tabular-nums">
+                        {row.requiredSymbols.toLocaleString()}개
+                      </td>
+                      <td className="py-2.5 px-3.5 text-right font-bold text-slate-900 dark:text-white whitespace-nowrap tabular-nums">
+                        {formatKoreanMeso(row.totalMeso)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="px-4 py-3 bg-th-panel border-t border-th-border-panel flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+              <span>아케인 6종 합계: <strong className="text-slate-900 dark:text-white">{formatKoreanMeso(arcaneTotalMeso)}</strong></span>
+              <span>어센틱(일반 6종) 합계: <strong className="text-slate-900 dark:text-white">{formatKoreanMeso(authenticTotalMeso)}</strong></span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div className="p-4 sm:p-5 rounded-2xl bg-th-card border border-th-border-card shadow-2xs space-y-2">
+              <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">
+                레벨업당 포스 · 주스탯 증가량
+              </h3>
+              <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <li>• <strong>아케인심볼</strong>: Lv.1 +30포스 / +300주스탯, 이후 레벨당 +10포스 / +100주스탯</li>
+                <li>• <strong>어센틱 · 프라임 어센틱</strong>: Lv.1 +10포스 / +500주스탯, 이후 레벨당 +10포스 / +200주스탯</li>
+                <li>• <strong>그랜드 어센틱</strong>: 레벨당 어센틱포스 +10</li>
+              </ul>
+            </div>
+
+            <div className="p-4 sm:p-5 rounded-2xl bg-th-card border border-th-border-card shadow-2xs space-y-2">
+              <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">
+                메소 효율 탭이 저렴한 단계부터 정렬하는 이유
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                어센틱 계열 9종은 모두 1레벨업당 오르는 <strong>어센틱포스(+10)</strong>가 동일하므로, 같은 메소로 포스를 최대한 빠르게 올리려면 강화 비용이 저렴한 구간부터 올리는 것이 유리합니다. 다만 그랜드 어센틱과 일반·프라임 어센틱은 주스탯 증가 여부가 다르므로, 주스탯까지 함께 노릴 때는 일반·프라임 구간을 우선 참고하시면 됩니다.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ================= 섹션 7: 일일·주간·월간 초기화 시간표 ================= */}
+        <section id="section-7" className="space-y-4 pt-2">
+          <div className="flex items-center gap-2.5 pb-2 border-b border-th-border-panel">
+            <span className="px-2 py-0.5 rounded-md bg-orange-500 text-white font-bold text-xs">07</span>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              일일 · 주간 · 월간 초기화(리셋) 시간표
+            </h2>
+          </div>
+          <div className="rounded-2xl bg-th-card border border-th-border-card shadow-2xs overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr className="bg-th-panel border-b border-th-border-panel text-slate-600 dark:text-slate-300">
+                    <th className="py-3 px-4 font-extrabold whitespace-nowrap">주기</th>
+                    <th className="py-3 px-4 font-extrabold whitespace-nowrap">초기화 시점</th>
+                    <th className="py-3 px-4 font-extrabold">주요 콘텐츠</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-th-border-panel/70 text-slate-700 dark:text-slate-200">
+                  <tr>
+                    <td className="py-3 px-4 font-bold text-orange-600 dark:text-orange-400 whitespace-nowrap">일일</td>
+                    <td className="py-3 px-4 font-semibold whitespace-nowrap">매일 오전 00:00</td>
+                    <td className="py-3 px-4 leading-relaxed text-slate-600 dark:text-slate-300">
+                      아케인·어센틱·그랜드·프라임 일일 퀘스트, 일일 보스, 몬스터파크
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 px-4 font-bold text-sky-600 dark:text-sky-400 whitespace-nowrap">주간</td>
+                    <td className="py-3 px-4 font-semibold whitespace-nowrap">매주 목요일 오전 00:00</td>
+                    <td className="py-3 px-4 leading-relaxed text-slate-600 dark:text-slate-300">
+                      주간 보스(강렬한 힘의 결정석 판매 한도 초기화), 에픽 던전, 아케인 주간 퀘스트, 샤레니안의 지하 수로, 플래그 레이스, 무릉도장
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 px-4 font-bold text-purple-600 dark:text-purple-400 whitespace-nowrap">월간</td>
+                    <td className="py-3 px-4 font-semibold whitespace-nowrap">매월 1일 오전 00:00</td>
+                    <td className="py-3 px-4 leading-relaxed text-slate-600 dark:text-slate-300">
+                      검은 마법사 (하드 / 익스트림)
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         {/* 하단 애드센스 광고 영역 */}
         <div className="my-6">
           <AdSenseBanner />
         </div>
 
         {/* 하단 푸터 네비게이션 */}
-        <div className="pt-6 border-t border-th-border-panel flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 dark:text-slate-500">
-          <div>
-            <span>Data based on NEXON Open API | MapleStory © NEXON Korea Corp.</span>
+        <footer className="pt-6 border-t border-th-border-panel text-xs text-slate-400 dark:text-slate-500 flex flex-col sm:flex-row items-center sm:items-end justify-between gap-3">
+          <div className="space-y-1 text-center sm:text-left leading-relaxed">
+            <p className="text-[11px] text-slate-600 dark:text-slate-300">
+              메케줄은 개인이 제작한 메이플스토리 팬메이드 서비스입니다.
+            </p>
+            <p>Data based on NEXON Open API | MapleStory © NEXON Korea Corp.</p>
           </div>
-          <div className="flex items-center gap-3">
-            <a 
-              href="/terms" 
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-2.5 gap-y-1 text-[11px] sm:text-xs">
+            <a
+              href="/terms"
               className="hover:text-slate-700 dark:hover:text-slate-200 underline transition-colors"
             >
               서비스 이용약관
             </a>
             <span>·</span>
-            <a 
-              href="/privacy" 
+            <a
+              href="/privacy"
               className="hover:text-slate-700 dark:hover:text-slate-200 underline transition-colors"
             >
               개인정보처리방침
             </a>
             <span>·</span>
-            <a 
-              href="/" 
+            <span className="text-slate-600 dark:text-slate-300">
+              문의 :{' '}
+              <a
+                href="mailto:mchedule4505@gmail.com"
+                className="font-medium text-orange-600 dark:text-orange-400 hover:underline"
+              >
+                mchedule4505@gmail.com
+              </a>
+            </span>
+            <span>·</span>
+            <a
+              href="/"
               onClick={navigateToHome}
               className="text-orange-600 dark:text-orange-400 font-bold hover:underline"
             >
               스케줄러 홈으로 이동
             </a>
           </div>
-        </div>
+        </footer>
 
       </main>
+
+      {/* 우측 하단 맨 위로 이동 버튼 */}
+      {showScrollTop && (
+        <button
+          type="button"
+          onClick={scrollToTop}
+          aria-label="맨 위로 이동"
+          title="맨 위로 이동"
+          className="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-orange-500 hover:bg-orange-600 active:scale-95 text-white shadow-md flex items-center justify-center transition-all cursor-pointer"
+        >
+          <ArrowUp className="w-4 h-4" />
+        </button>
+      )}
     </div>
   );
 };

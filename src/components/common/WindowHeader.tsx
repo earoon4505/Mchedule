@@ -1,32 +1,25 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { 
   Settings as SettingsIcon, 
   RotateCw, 
   Minus, 
   Square, 
   X, 
-  AlertCircle, 
-  CheckCircle2, 
   Moon, 
   Sun,
-  ShieldCheck,
   Key,
-  Megaphone,
   ArrowUpCircle
 } from 'lucide-react';
 import { CharacterInfo, CharacterProgressRecord } from '../../types';
-import { getFormattedKSTString } from '../../utils/time';
 import { APP_LOGO_SRC, onLogoError } from '../../utils/image';
-import { CharacterAvatar } from '../character/CharacterAvatar';
-import { getCharacterCompletionStatus } from '../../utils/schedulerParser';
 import { supportsWindowControls } from '../../utils/platform';
+import { SubContentNav } from './SubContentNav';
 
 interface WindowHeaderProps {
   characters: CharacterInfo[];
   records: Record<string, CharacterProgressRecord>;
   onOpenSettings: () => void;
   onOpenApiKeyModal: () => void;
-  onOpenNoticeModal: () => void;
   onRefreshAll: () => void;
   isRefreshing: boolean;
   onSelectCharacter: (id: string) => void;
@@ -46,7 +39,6 @@ export const WindowHeader: React.FC<WindowHeaderProps> = React.memo(({
   records,
   onOpenSettings,
   onOpenApiKeyModal,
-  onOpenNoticeModal,
   onRefreshAll,
   isRefreshing,
   onSelectCharacter,
@@ -60,16 +52,6 @@ export const WindowHeader: React.FC<WindowHeaderProps> = React.memo(({
   updateVersion = '',
   onOpenUpdateModal,
 }) => {
-  // 미완료 컨텐츠(일일, 주간, 주간 보스)가 남아있는 캐릭터 목록 (불필요한 반복 연산 방지)
-  const incompleteCharacters = useMemo(() => {
-    return (characters || []).filter((char) => {
-      if (!char) return false;
-      const rec = records?.[char.id];
-      const status = getCharacterCompletionStatus(char, rec);
-      return !status.isAllCompleted;
-    });
-  }, [characters, records]);
-
   return (
     <header 
       id="window-titlebar"
@@ -83,9 +65,9 @@ export const WindowHeader: React.FC<WindowHeaderProps> = React.memo(({
       }}
       className="h-[calc(3rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] lg:h-12 lg:pt-0 bg-th-panel border-b border-th-border-panel flex items-center justify-between px-3 select-none flex-shrink-0 z-30 transition-colors titlebar-drag"
     >
-      {/* 1. 좌측 영역: 앱 로고 & 미완료 캐릭터 알림 뱃지 */}
-      <div className="flex items-center gap-3 flex-shrink-0 min-w-0">
-        <div className="flex items-center gap-2 flex-shrink-0 titlebar-drag cursor-default">
+      {/* 1. 좌측 영역: 앱 로고 & 서브 컨텐츠 네비게이션 메뉴 */}
+      <div className="flex items-center h-full gap-2.5 flex-shrink-0 min-w-0">
+        <div className="flex items-center gap-2 flex-shrink-0">
           <img
             src={APP_LOGO_SRC}
             alt="메케줄"
@@ -97,38 +79,8 @@ export const WindowHeader: React.FC<WindowHeaderProps> = React.memo(({
           </span>
         </div>
 
-        {/* 미완료 캐릭터 썸네일 얼굴 표시 */}
-        {incompleteCharacters.length > 0 ? (
-          <div className="hidden xl:flex items-center gap-1.5 pl-2 border-l border-th-border-panel flex-shrink-0 titlebar-no-drag">
-            <span className="text-[10px] font-bold text-orange-600 dark:text-orange-400">
-              미완료 {incompleteCharacters.length}
-            </span>
-            <div className="flex -space-x-1.5 overflow-hidden">
-              {incompleteCharacters.slice(0, 3).map((char) => (
-                <button
-                  key={char.id}
-                  onClick={() => onSelectCharacter(char.id)}
-                  title={`${char.characterName} (미완료 컨텐츠 진행 중)`}
-                  className="w-5 h-5 rounded-full ring-2 ring-white dark:ring-th-panel overflow-hidden flex items-center justify-center hover:scale-110 transition-transform"
-                >
-                  <CharacterAvatar
-                    imageUrl={char.characterImage}
-                    name={char.characterName}
-                    containerClassName="w-full h-full rounded-full border-0"
-                    size="custom"
-                  />
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          characters.length > 0 && (
-            <div className="hidden xl:flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 pl-2 border-l border-th-border-panel flex-shrink-0 titlebar-drag">
-              <CheckCircle2 className="w-3 h-3 pointer-events-none" />
-              <span className="pointer-events-none">전체 완료</span>
-            </div>
-          )
-        )}
+        {/* 로고 우측 서브 컨텐츠 메뉴 */}
+        <SubContentNav currentPath="/" />
       </div>
 
       {/* 2. 중앙 영역 (여백 유지 - 넓은 드래그 가능 영역) */}
@@ -149,17 +101,7 @@ export const WindowHeader: React.FC<WindowHeaderProps> = React.memo(({
           </button>
         )}
 
-        {/* 1. 공지사항 버튼 (확성기 아이콘 - API 버튼 왼쪽 배치) */}
-        <button
-          id="btn-header-notice"
-          onClick={onOpenNoticeModal}
-          className="h-7 w-7 rounded-lg bg-th-pill-soft hover:bg-th-pill-hover text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors border border-th-border-pill flex-shrink-0 shadow-2xs hover:text-orange-500 dark:hover:text-orange-400"
-          title="공지사항"
-        >
-          <Megaphone className="w-3.5 h-3.5" />
-        </button>
-
-        {/* 2. API 등록 / 관리 버튼 */}
+        {/* 1. API 등록 / 관리 버튼 */}
         <button
           id="btn-header-api-key"
           onClick={onOpenApiKeyModal}

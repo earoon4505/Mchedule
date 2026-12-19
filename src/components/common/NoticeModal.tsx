@@ -22,7 +22,18 @@ export interface UpdateSummaryItem {
  *   매번 초안을 사용자에게 먼저 검수받고 승인('오케이')을 받은 후에만 반영해야 합니다.
  * - 업데이트 내용 정리 시 앱 버전(App 버전 관련) 및 PiP 관련 내용은 작성하지 않고 제외합니다.
  */
-const UPDATE_SUMMARIES: UpdateSummaryItem[] = [
+export const UPDATE_SUMMARIES: UpdateSummaryItem[] = [
+  {
+    version: '1.3.0',
+    date: '2026.12.20',
+    highlights: [
+      '캐릭터 정보 페이지가 추가되었습니다.',
+      '심볼 계산기 페이지가 추가되었습니다.',
+      '이벤트 페이지가 추가되었습니다.',
+      '공지사항 페이지가 추가되었습니다.',
+      '캐릭터 카드 스케줄 뱃지의 가독성을 개선하였습니다.',
+    ],
+  },
   {
     version: '1.2.3',
     date: '2026.12.17',

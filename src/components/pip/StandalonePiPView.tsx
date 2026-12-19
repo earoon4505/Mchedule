@@ -20,14 +20,9 @@ import {
 } from '../../utils/commonContents';
 import { MapleIcon } from '../common/MapleIcon';
 import { 
-  Calendar, 
-  Flame, 
-  Crown, 
   Check, 
-  Plus, 
   ShieldAlert 
 } from 'lucide-react';
-import { BlackMageSilhouetteIcon } from '../common/BlackMageIcon';
 import { getCharacterCompletionStatus } from '../../utils/schedulerParser';
 import { 
   evaluateCharacterAlerts, 
@@ -1136,11 +1131,11 @@ export const StandalonePiPView: React.FC = () => {
                   </div>
 
                   {/* 2. 하단 현황 뱃지 (메인 화면과 동일한 3열 2행 구성) */}
-                  <div className="mt-2.5 grid grid-cols-3 gap-1 text-[9.5px] pointer-events-none select-none">
+                  <div className="mt-2.5 grid grid-cols-3 gap-1 text-[10px] tracking-tighter pointer-events-none select-none">
                     {/* [1행 1열] 일일 보스 */}
                     <div
                       title="일일 보스 현황"
-                      className={`flex items-center justify-center gap-1 font-semibold py-1 px-1 rounded border transition-colors ${
+                      className={`flex items-center justify-center font-semibold py-1 px-0.5 rounded border transition-colors ${
                         charAlert?.dailyBossAlert && !isDailyBossAllDone
                           ? 'text-red-700 dark:text-red-300 border-red-500 alert-badge-pulse font-bold'
                           : isDailyBossAllDone
@@ -1148,14 +1143,13 @@ export const StandalonePiPView: React.FC = () => {
                           : 'text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/40 border-transparent'
                       }`}
                     >
-                      <Crown className="w-2.5 h-2.5 flex-shrink-0" />
-                      <span className="truncate">일보 {dailyBossDone}/{dailyBossTotal}</span>
+                      <span className="truncate">일일 보스 {dailyBossDone}/{dailyBossTotal}</span>
                     </div>
 
                     {/* [1행 2열] 주간 보스 */}
                     <div
                       title="주간 보스 현황"
-                      className={`flex items-center justify-center gap-1 font-semibold py-1 px-1 rounded border transition-colors ${
+                      className={`flex items-center justify-center font-semibold py-1 px-0.5 rounded border transition-colors ${
                         charAlert?.bossAlert && !isBossAllDone
                           ? 'text-red-700 dark:text-red-300 border-red-500 alert-badge-pulse font-bold'
                           : isBossAllDone
@@ -1163,15 +1157,14 @@ export const StandalonePiPView: React.FC = () => {
                           : 'text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/40 border-transparent'
                       }`}
                     >
-                      <Crown className="w-2.5 h-2.5 flex-shrink-0" />
-                      <span className="truncate">주보 {clearedBossCount}/{bossThreshold}</span>
+                      <span className="truncate">주간 보스 {clearedBossCount}/{bossThreshold}</span>
                     </div>
 
                     {/* [1행 3열] 검은 마법사 (메인 화면과 동일하게 미완료 시 검정 배경에 빨간 테두리 및 폰트, 완료 시 에메랄드) */}
                     {char.selectedBlackMageId ? (
                       <div
                         title="검은 마법사 현황"
-                        className={`flex items-center justify-center gap-1 font-semibold py-1 px-1 rounded border transition-colors ${
+                        className={`flex items-center justify-center font-semibold py-1 px-0.5 rounded border transition-colors ${
                           charAlert?.blackMageAlert && !status.isBlackMageDone
                             ? 'bg-black border-red-500 text-red-500 alert-pulse-red font-bold shadow-xs'
                             : status.isBlackMageDone
@@ -1179,13 +1172,12 @@ export const StandalonePiPView: React.FC = () => {
                             : 'bg-black border-red-600 text-red-500 font-bold'
                         }`}
                       >
-                        <BlackMageSilhouetteIcon size={11} className={`flex-shrink-0 ${status.isBlackMageDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`} />
                         <span className="truncate">검은 마법사</span>
                       </div>
                     ) : (
                       <div
                         title="검은 마법사 미등록"
-                        className="flex items-center justify-center gap-1 font-medium py-1 px-1 rounded border border-transparent text-slate-400 dark:text-slate-400/80 bg-th-pill-soft/65 select-none"
+                        className="flex items-center justify-center font-medium py-1 px-0.5 rounded border border-transparent text-slate-400 dark:text-slate-400/80 bg-th-pill-soft/65 select-none"
                       >
                         <span className="truncate">검은 마법사 -</span>
                       </div>
@@ -1194,7 +1186,7 @@ export const StandalonePiPView: React.FC = () => {
                     {/* [2행 1열] 일일 컨텐츠 */}
                     <div
                       title="일일 컨텐츠 현황"
-                      className={`flex items-center justify-center gap-1 font-semibold py-1 px-1 rounded border transition-colors ${
+                      className={`flex items-center justify-center font-semibold py-1 px-0.5 rounded border transition-colors ${
                         charAlert?.dailyAlert && !isDailyAllDone
                           ? 'text-red-700 dark:text-red-300 border-red-500 alert-badge-pulse font-bold'
                           : isDailyAllDone
@@ -1202,14 +1194,13 @@ export const StandalonePiPView: React.FC = () => {
                           : 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-transparent'
                       }`}
                     >
-                      <Calendar className="w-2.5 h-2.5 flex-shrink-0" />
-                      <span className="truncate">일일 {dailyDone}/{dailyTotal}</span>
+                      <span className="truncate">일일 컨텐츠 {dailyDone}/{dailyTotal}</span>
                     </div>
 
                     {/* [2행 2열] 주간 컨텐츠 */}
                     <div
                       title="주간 컨텐츠 현황"
-                      className={`flex items-center justify-center gap-1 font-semibold py-1 px-1 rounded border transition-colors ${
+                      className={`flex items-center justify-center font-semibold py-1 px-0.5 rounded border transition-colors ${
                         charAlert?.weeklyAlert && !isWeeklyAllDone
                           ? 'text-red-700 dark:text-red-300 border-red-500 alert-badge-pulse font-bold'
                           : isWeeklyAllDone
@@ -1217,15 +1208,14 @@ export const StandalonePiPView: React.FC = () => {
                           : 'text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border-transparent'
                       }`}
                     >
-                      <Flame className="w-2.5 h-2.5 flex-shrink-0" />
-                      <span className="truncate">주간 {weeklyDone}/{weeklyTotal}</span>
+                      <span className="truncate">주간 컨텐츠 {weeklyDone}/{weeklyTotal}</span>
                     </div>
 
-                    {/* [2행 3열] 커스텀 컨텐츠 (흑백, + 아이콘) */}
+                    {/* [2행 3열] 커스텀 컨텐츠 */}
                     {(char.customTasks && char.customTasks.length > 0) ? (
                       <div
                         title="커스텀 스케줄 현황"
-                        className={`flex items-center justify-center gap-1 font-semibold py-1 px-1 rounded border transition-colors ${
+                        className={`flex items-center justify-center font-semibold py-1 px-0.5 rounded border transition-colors ${
                           charAlert?.customAlert && !status.isCustomAllDone
                             ? 'text-red-700 dark:text-red-300 border-red-500 alert-badge-pulse font-bold'
                             : status.isCustomAllDone
@@ -1233,13 +1223,12 @@ export const StandalonePiPView: React.FC = () => {
                             : 'text-zinc-700 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 border-transparent'
                         }`}
                       >
-                        <Plus className={`w-2.5 h-2.5 flex-shrink-0 stroke-[2.5] ${status.isCustomAllDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400'}`} />
                         <span className="truncate">커스텀 {status.customDone}/{status.customTotal}</span>
                       </div>
                     ) : (
                       <div
                         title="커스텀 컨텐츠 미등록"
-                        className="flex items-center justify-center gap-1 font-medium py-1 px-1 rounded border border-transparent text-slate-400 dark:text-slate-400/80 bg-th-pill-soft/65 select-none"
+                        className="flex items-center justify-center font-medium py-1 px-0.5 rounded border border-transparent text-slate-400 dark:text-slate-400/80 bg-th-pill-soft/65 select-none"
                       >
                         <span className="truncate">커스텀 -</span>
                       </div>

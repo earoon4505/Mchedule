@@ -152,9 +152,16 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
           broadcastApiKeys(info.keys);
           onKeyUpdated(true, info.keys);
           checkAllKeyStatuses(info.keys);
-        } else {
+        } else if (info.success === true && !info.hasApiKey) {
+          // 서버가 정상 응답하여 등록된 키가 실제로 0개임을 확인한 경우에만 반영
           setKeys([]);
-          onKeyUpdated(info.hasApiKey, []);
+          onKeyUpdated(false, []);
+        } else if (info.success === false) {
+          // 일시적 통신 오류로 키 목록 조회에 실패한 경우 기존 캐릭터/기록 보호를 위해 onKeyUpdated 미호출
+          setMessage({
+            type: 'error',
+            text: 'API 키 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.',
+          });
         }
       }
     } catch (e) {

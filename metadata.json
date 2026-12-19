@@ -1,5 +1,5 @@
 {
-  "name": "Remix 메케줄 1.2.3",
+  "name": "메케줄 1.3.0",
   "description": "NEXON Open API 연동 메이플스토리 스케줄러",
   "requestFramePermissions": [
     "notifications"

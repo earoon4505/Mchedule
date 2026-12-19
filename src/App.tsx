@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useCallback, useRef } from 'react';
 import { 
   CharacterInfo, 
   CharacterProgressRecord, 
@@ -7,6 +7,7 @@ import {
   CustomTask,
   ApiKeyItem
 } from './types';
+import { APP_VERSION } from './constants/version';
 import { 
   getKSTDailyKey, 
   getKSTWeeklyThuKey, 
@@ -58,30 +59,53 @@ import { getStoredCommonContentsMap, removeStoredCommonContentId } from './utils
 
 import { WindowHeader } from './components/common/WindowHeader';
 import { CharacterSidebar } from './components/character/CharacterSidebar';
-import { CharacterSearchModal } from './components/character/CharacterSearchModal';
 import { DailyTaskList } from './components/tasks/DailyTaskList';
 import { DailyBossList } from './components/tasks/DailyBossList';
 import { WeeklyTaskList } from './components/tasks/WeeklyTaskList';
 import { WeeklyBossList } from './components/tasks/WeeklyBossList';
 import { BlackMageCard } from './components/tasks/BlackMageCard';
 import { CustomTaskList } from './components/tasks/CustomTaskList';
-import { ContentConfigModal } from './components/tasks/ContentConfigModal';
 import { ProgressPanel } from './components/stats/ProgressPanel';
-import { SettingsModal } from './components/settings/SettingsModal';
 // import { AdSenseBanner } from './components/ads/AdSenseBanner'; // 추후 광고 배너 활성화 시 주석 해제
-import { ApiKeyModal } from './components/settings/ApiKeyModal';
 import {
-  NoticeModal,
   LATEST_UPDATE_VERSION,
   getLastSeenUpdateVersion,
   markLatestUpdateVersionAsSeen,
 } from './components/common/NoticeModal';
 import { MobileBottomNav, MobileTabType } from './components/common/MobileBottomNav';
-import { LegalModal, LegalTab } from './components/legal/LegalModal';
-import { GuideModal } from './components/guide/GuideModal';
-import { PiPOverlay } from './components/pip/PiPOverlay';
-import { IncompleteScheduleAlertModal } from './components/common/IncompleteScheduleAlertModal';
-import { UpdateModal } from './components/common/UpdateModal';
+import type { LegalTab } from './components/legal/LegalModal';
+
+// 초기 화면 렌더링에 필요하지 않은 모달/오버레이는 지연 로드하여 초기 동시 요청 수 감소
+const CharacterSearchModal = lazy(() =>
+  import('./components/character/CharacterSearchModal').then((m) => ({ default: m.CharacterSearchModal }))
+);
+const ContentConfigModal = lazy(() =>
+  import('./components/tasks/ContentConfigModal').then((m) => ({ default: m.ContentConfigModal }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/settings/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const ApiKeyModal = lazy(() =>
+  import('./components/settings/ApiKeyModal').then((m) => ({ default: m.ApiKeyModal }))
+);
+const UpdateNoticeModal = lazy(() =>
+  import('./components/common/UpdateNoticeModal').then((m) => ({ default: m.UpdateNoticeModal }))
+);
+const LegalModal = lazy(() =>
+  import('./components/legal/LegalModal').then((m) => ({ default: m.LegalModal }))
+);
+const GuideModal = lazy(() =>
+  import('./components/guide/GuideModal').then((m) => ({ default: m.GuideModal }))
+);
+const PiPOverlay = lazy(() =>
+  import('./components/pip/PiPOverlay').then((m) => ({ default: m.PiPOverlay }))
+);
+const IncompleteScheduleAlertModal = lazy(() =>
+  import('./components/common/IncompleteScheduleAlertModal').then((m) => ({ default: m.IncompleteScheduleAlertModal }))
+);
+const UpdateModal = lazy(() =>
+  import('./components/common/UpdateModal').then((m) => ({ default: m.UpdateModal }))
+);
 import { 
   CharacterAlertStatus, 
   AccountAlertStatus,
@@ -239,8 +263,7 @@ export default function App() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
-  const [isNoticeModalOpen, setIsNoticeModalOpen] = useState(false);
-  const [noticeModalInitialTab, setNoticeModalInitialTab] = useState<'notices' | 'updates'>('notices');
+  const [isUpdateNoticeModalOpen, setIsUpdateNoticeModalOpen] = useState(false);
   const [isStartupDataReady, setIsStartupDataReady] = useState(false);
   const hasCheckedAutoUpdateNoticeRef = useRef(false);
   const [isLegalModalOpen, setIsLegalModalOpen] = useState(false);
@@ -261,7 +284,7 @@ export default function App() {
     if (!electron?.onUpdateDownloaded) return;
 
     const unsubscribe = electron.onUpdateDownloaded((info: { version?: string }) => {
-      const ver = info?.version || '1.2.2';
+      const ver = info?.version || APP_VERSION;
       setUpdateInfo({
         hasUpdate: true,
         version: ver,
@@ -516,7 +539,7 @@ export default function App() {
   useEffect(() => {
     if (!activeCharacterId) return;
     const char = characters.find((c) => c.id === activeCharacterId);
-    if (!char || !char.ocid || char.ocid.startsWith('manual_')) return;
+    if (!char || !char.ocid) return;
 
     // 포스 정보가 아직 로드되지 않은 경우 백그라운드에서 1회 조회
     if (char.arcaneForce == null || char.authenticForce == null || !char.combatPower) {
@@ -673,7 +696,7 @@ export default function App() {
     const updatedRecords = { ...recordsMap };
 
     for (const char of chars) {
-      if (!char.ocid || char.ocid.startsWith('manual_')) continue;
+      if (!char.ocid) continue;
       const rec = updatedRecords[char.id];
       if (!rec) continue;
 
@@ -769,7 +792,7 @@ export default function App() {
           // 백그라운드 아바타 보강
           if (hasKey) {
             const missingAvatarChars = cleanedChars.filter(
-              (c) => (!c.characterImage || c.characterImage.length < 5) && c.ocid && !c.ocid.startsWith('manual_')
+              (c) => (!c.characterImage || c.characterImage.length < 5) && c.ocid
             );
             if (missingAvatarChars.length > 0) {
               const fetchTasks = missingAvatarChars.map(async (char) => {
@@ -939,7 +962,7 @@ export default function App() {
           // 3. 백그라운드 비동기 아바타 보강 (메인 스레드 멈춤/지연 없음)
           if (hasKey) {
             const missingAvatarChars = loadedData.characters.filter(
-              (c) => (!c.characterImage || c.characterImage.length < 5) && c.ocid && !c.ocid.startsWith('manual_')
+              (c) => (!c.characterImage || c.characterImage.length < 5) && c.ocid
             );
             if (missingAvatarChars.length > 0) {
               const fetchTasks = missingAvatarChars.map(async (char) => {
@@ -1018,8 +1041,7 @@ export default function App() {
     }
 
     if (lastSeenVersion !== LATEST_UPDATE_VERSION && !isApiKeyModalOpen && !updateInfo.isOpen) {
-      setNoticeModalInitialTab('updates');
-      setIsNoticeModalOpen(true);
+      setIsUpdateNoticeModalOpen(true);
     }
   }, [isStartupDataReady, hasApiKey, characters.length, isApiKeyModalOpen, updateInfo.isOpen]);
 
@@ -1034,8 +1056,12 @@ export default function App() {
       const validKeyIds = new Set(updatedKeys.map((k) => k.id));
       const aliasMap = new Map(updatedKeys.map((k) => [k.id, k.alias]));
 
-      // 1. 등록된 API 키가 0개인 경우: 모든 캐릭터 및 진행도 기록 완전 삭제
+      // 1. 등록된 API 키가 실제로 0개인 경우: 연동된 모든 캐릭터 및 진행 기록 초기화
       if (updatedKeys.length === 0) {
+        if (hasKey) {
+          // 환경변수 키 등 목록 배열만 비어 있고 키가 유효한 상태에서는 기존 캐릭터/기록 보존
+          return;
+        }
         setCharacters([]);
         setRecords({});
         setActiveCharacterId(null);
@@ -1046,8 +1072,7 @@ export default function App() {
         return;
       }
 
-      // 2. API 키가 남아있는 경우:
-      // 삭제된 API 키에 소속된 캐릭터를 전부 삭제(filter)하고, 유효한 키에 소속된 캐릭터만 보존
+      // 2. API 키가 남아있는 경우: 유효 키 소속 캐릭터만 보존
       const prevChars = charactersRef.current;
       let changed = false;
       const kept: CharacterInfo[] = [];
@@ -1262,7 +1287,7 @@ export default function App() {
 
       for (let i = 0; i < updatedChars.length; i++) {
         const char = updatedChars[i];
-        if (char.ocid && !char.ocid.startsWith('manual_')) {
+        if (char.ocid) {
           try {
             // 캐릭터 기본 정보 최신화 (레벨업, 코디/프로필 사진 변경 실시간 반영, 월드리프 시 OCID/월드 자동 치유)
             const bRes = await fetchCharacterBasic({ ocid: char.ocid, name: char.characterName }, true, char.apiKeyId);
@@ -1914,7 +1939,7 @@ export default function App() {
     };
 
     // 캐릭터 등록 시 인게임 스케줄러 상태 및 진행/완료 기록을 즉시 가져와 반영
-    if (formattedChar.ocid && !formattedChar.ocid.startsWith('manual_')) {
+    if (formattedChar.ocid) {
       try {
         const schedRes = await fetchNexonSchedulerState(
           formattedChar.ocid,
@@ -2244,10 +2269,6 @@ export default function App() {
         onSelectCharacter={handleSelectCharacter}
         onOpenSettings={() => setIsSettingsModalOpen(true)}
         onOpenApiKeyModal={() => setIsApiKeyModalOpen(true)}
-        onOpenNoticeModal={() => {
-          setNoticeModalInitialTab('notices');
-          setIsNoticeModalOpen(true);
-        }}
         onRefreshAll={handleRefresh}
         isRefreshing={isRefreshing}
         hasApiKey={hasApiKey}
@@ -2384,7 +2405,7 @@ export default function App() {
                 <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
                   {/* 한국어 탭 세그먼트 버튼 (부드러운 슬라이딩 모션 전환) */}
                   <LayoutGroup id="mainTabsGroup">
-                    <div className="flex bg-th-card dark:bg-th-panel rounded-xl p-1 border border-th-border-panel shadow-xs flex-shrink-0 relative">
+                    <div className="flex items-center gap-1.5 flex-shrink-0 relative">
                       {[
                         { id: 'all', label: '전체', icon: LayoutGrid, activeBg: 'bg-orange-500', activeText: 'text-white' },
                         { id: 'daily', label: '일일 컨텐츠', icon: Calendar, activeBg: 'bg-amber-500', activeText: 'text-white' },
@@ -2551,9 +2572,12 @@ export default function App() {
               <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
                 선택된 캐릭터가 없습니다
               </h3>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                API 키를 연동하고 캐릭터를 추가해 스케줄을 시작해 보세요.
+              </p>
               <button
                 onClick={() => setIsAddModalOpen(true)}
-                className="mt-4 px-5 py-2.5 bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+                className="mt-4 px-5 py-2.5 bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>캐릭터 추가하기</span>
@@ -2600,69 +2624,84 @@ export default function App() {
         characterCount={characters.length}
       />
 
-      {/* 모달 컴포넌트들 */}
-      <CharacterSearchModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onAddCharacter={handleAddCharacter}
-        existingCharacters={characters}
-        hasApiKey={hasApiKey}
-        apiKeys={apiKeys}
-        onOpenApiKeyModal={() => {
-          setIsAddModalOpen(false);
-          setIsApiKeyModalOpen(true);
-        }}
-      />
+      {/* 모달 컴포넌트들 (열릴 때만 지연 로드) */}
+      <Suspense fallback={null}>
+        {isAddModalOpen && (
+          <CharacterSearchModal
+            isOpen={isAddModalOpen}
+            onClose={() => setIsAddModalOpen(false)}
+            onAddCharacter={handleAddCharacter}
+            existingCharacters={characters}
+            hasApiKey={hasApiKey}
+            apiKeys={apiKeys}
+            onOpenApiKeyModal={() => {
+              setIsAddModalOpen(false);
+              setIsApiKeyModalOpen(true);
+            }}
+          />
+        )}
 
-      <ContentConfigModal
-        isOpen={!!configCharacterId}
-        onClose={() => setConfigCharacterId(null)}
-        character={configCharacter}
-        onSaveConfig={handleSaveContentConfig}
-      />
+        {!!configCharacterId && (
+          <ContentConfigModal
+            isOpen={!!configCharacterId}
+            onClose={() => setConfigCharacterId(null)}
+            character={configCharacter}
+            onSaveConfig={handleSaveContentConfig}
+          />
+        )}
 
-      <SettingsModal
-        isOpen={isSettingsModalOpen}
-        onClose={() => setIsSettingsModalOpen(false)}
-        settings={settings}
-        onUpdateSettings={handleUpdateSettings}
-        hasApiKey={hasApiKey}
-        onOpenApiKeyModal={() => {
-          setIsSettingsModalOpen(false);
-          setIsApiKeyModalOpen(true);
-        }}
-        onExportData={handleExportData}
-        onImportData={handleImportData}
-        onResetAllData={handleResetAllData}
-        onOpenLegalModal={handleOpenLegalModal}
-      />
+        {isSettingsModalOpen && (
+          <SettingsModal
+            isOpen={isSettingsModalOpen}
+            onClose={() => setIsSettingsModalOpen(false)}
+            settings={settings}
+            onUpdateSettings={handleUpdateSettings}
+            hasApiKey={hasApiKey}
+            onOpenApiKeyModal={() => {
+              setIsSettingsModalOpen(false);
+              setIsApiKeyModalOpen(true);
+            }}
+            onExportData={handleExportData}
+            onImportData={handleImportData}
+            onResetAllData={handleResetAllData}
+            onOpenLegalModal={handleOpenLegalModal}
+          />
+        )}
 
-      <ApiKeyModal
-        isOpen={isApiKeyModalOpen}
-        onClose={() => setIsApiKeyModalOpen(false)}
-        onKeyUpdated={handleApplyUpdatedApiKeys}
-      />
+        {isApiKeyModalOpen && (
+          <ApiKeyModal
+            isOpen={isApiKeyModalOpen}
+            onClose={() => setIsApiKeyModalOpen(false)}
+            onKeyUpdated={handleApplyUpdatedApiKeys}
+          />
+        )}
 
-      {/* 공지사항 모달 (API 버튼 옆 확성기 아이콘 클릭 또는 새 업데이트 버전 최초 1회 자동 노출) */}
-      <NoticeModal
-        isOpen={isNoticeModalOpen}
-        onClose={() => setIsNoticeModalOpen(false)}
-        initialTab={noticeModalInitialTab}
-      />
+        {/* 신규 업데이트 안내 팝업 (새 업데이트 버전 최초 1회 자동 노출) */}
+        {isUpdateNoticeModalOpen && (
+          <UpdateNoticeModal
+            isOpen={isUpdateNoticeModalOpen}
+            onClose={() => setIsUpdateNoticeModalOpen(false)}
+          />
+        )}
 
-      {/* 이용 가이드 모달 */}
-      <GuideModal
-        isOpen={isGuideModalOpen}
-        onClose={() => setIsGuideModalOpen(false)}
-        onOpenLegal={handleOpenLegalModal}
-      />
+        {/* 이용 가이드 모달 */}
+        {isGuideModalOpen && (
+          <GuideModal
+            isOpen={isGuideModalOpen}
+            onClose={() => setIsGuideModalOpen(false)}
+            onOpenLegal={handleOpenLegalModal}
+          />
+        )}
 
-      {/* 이용약관 및 개인정보처리방침 법적 고지 모달 */}
-      <LegalModal
-        isOpen={isLegalModalOpen}
-        onClose={() => setIsLegalModalOpen(false)}
-        initialTab={legalModalTab}
-      />
+        {/* 이용약관 및 개인정보처리방침 법적 고지 모달 */}
+        {isLegalModalOpen && (
+          <LegalModal
+            isOpen={isLegalModalOpen}
+            onClose={() => setIsLegalModalOpen(false)}
+            initialTab={legalModalTab}
+          />
+        )}
+      </Suspense>
 
       {/* 글로벌 토스트 알림 */}
       {toastFeedback && (
@@ -2677,41 +2716,47 @@ export default function App() {
         </div>
       )}
 
-      {/* 미완료 스케줄 리셋 임박 팝업 알림 (띠링 띠링 사운드 루프 포함) */}
-      <IncompleteScheduleAlertModal
-        isOpen={isAlertModalOpen}
-        onClose={handleCloseAlertModal}
-        incompleteList={incompleteAlertList}
-        incompleteAccountTasks={accountAlertStatus.incompleteTasks}
-        onSelectCharacter={handleSelectCharacter}
-      />
+      <Suspense fallback={null}>
+        {/* 미완료 스케줄 리셋 임박 팝업 알림 (띠링 띠링 사운드 루프 포함) */}
+        {isAlertModalOpen && (
+          <IncompleteScheduleAlertModal
+            isOpen={isAlertModalOpen}
+            onClose={handleCloseAlertModal}
+            incompleteList={incompleteAlertList}
+            incompleteAccountTasks={accountAlertStatus.incompleteTasks}
+            onSelectCharacter={handleSelectCharacter}
+          />
+        )}
 
-      {/* 데스크톱 앱 새로운 버전 업데이트 안내 모달 */}
-      <UpdateModal
-        isOpen={updateInfo.isOpen}
-        version={updateInfo.version}
-        onClose={() => setUpdateInfo((prev) => ({ ...prev, isOpen: false }))}
-        onUpdate={() => {
-          if ((window as any).electronAPI?.quitAndInstall) {
-            (window as any).electronAPI.quitAndInstall();
-          }
-        }}
-      />
+        {/* 데스크톱 앱 새로운 버전 업데이트 안내 모달 */}
+        {updateInfo.isOpen && (
+          <UpdateModal
+            isOpen={updateInfo.isOpen}
+            version={updateInfo.version}
+            onClose={() => setUpdateInfo((prev) => ({ ...prev, isOpen: false }))}
+            onUpdate={() => {
+              if ((window as any).electronAPI?.quitAndInstall) {
+                (window as any).electronAPI.quitAndInstall();
+              }
+            }}
+          />
+        )}
 
-      {/* 웹 환경 전용 인앱 PiP 오버레이 (임시 웹 PiP 숨김 처리: 데스크톱만 지원하도록 보호하며 코드는 100% 보존) */}
-      {supportsPiP && !isElectron && settings.pip?.enabled && (
-        <PiPOverlay
-          characters={characters}
-          records={records}
-          activeCharacterId={activeCharacterId}
-          settings={settings}
-          characterAlertMap={characterAlertMap}
-          accountAlertStatus={accountAlertStatus}
-          onSelectCharacter={handleSelectCharacter}
-          onSelectTab={(tab) => setActiveTab(tab)}
-          onToggleCommonTask={handleToggleCommonTask}
-        />
-      )}
+        {/* 웹 환경 전용 인앱 PiP 오버레이 (임시 웹 PiP 숨김 처리: 데스크톱만 지원하도록 보호하며 코드는 100% 보존) */}
+        {supportsPiP && !isElectron && settings.pip?.enabled && (
+          <PiPOverlay
+            characters={characters}
+            records={records}
+            activeCharacterId={activeCharacterId}
+            settings={settings}
+            characterAlertMap={characterAlertMap}
+            accountAlertStatus={accountAlertStatus}
+            onSelectCharacter={handleSelectCharacter}
+            onSelectTab={(tab) => setActiveTab(tab)}
+            onToggleCommonTask={handleToggleCommonTask}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

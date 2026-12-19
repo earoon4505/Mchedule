@@ -55,7 +55,9 @@ export const CharacterSearchModal: React.FC<CharacterSearchModalProps> = ({
       setSelectedWorld('all');
       setSelectedAccount('all');
       setJustAddedNames(new Set());
-      loadApiCharacters(false);
+      if (hasApiKey) {
+        loadApiCharacters(false);
+      }
     }
   }, [isOpen, hasApiKey]);
 
@@ -328,43 +330,43 @@ export const CharacterSearchModal: React.FC<CharacterSearchModalProps> = ({
           </div>
         </div>
 
-        {/* 2. API 키 미등록 시 상태 (스크롤바 숨김: no-scrollbar) */}
+        {/* 2. API 키 미등록 시 안내 상태 */}
         {!hasApiKey ? (
-          <div className="flex-1 p-8 sm:p-12 flex flex-col items-center justify-center text-center max-w-lg mx-auto space-y-6 overflow-y-auto no-scrollbar touch-pan-y overscroll-contain">
-            <div className="w-16 h-16 rounded-3xl bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-md flex-shrink-0">
-              <Key className="w-8 h-8" />
-            </div>
-            
-            <div className="space-y-2">
-              <h4 className="text-lg font-bold text-slate-900 dark:text-white">
-                NEXON Open API 키가 필요합니다
-              </h4>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                API 키를 등록하면 내 계정의 모든 캐릭터를 한 번에 불러와 간편하게 추가할 수 있습니다.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-2.5 w-full pt-2">
-              {onOpenApiKeyModal && (
+          <div className="flex-1 p-6 sm:p-10 flex flex-col items-center justify-center text-center">
+            <div className="w-full max-w-sm space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-orange-50 dark:bg-orange-950/50 border border-orange-200 dark:border-orange-800/60 flex items-center justify-center text-orange-500 mx-auto">
+                <Key className="w-6 h-6" />
+              </div>
+              <div className="space-y-1.5">
+                <h4 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                  API 키 등록이 필요합니다
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  NEXON Open API 키를 등록하면 계정 내 캐릭터를 불러와 스케줄러에 추가할 수 있습니다.
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                {onOpenApiKeyModal && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenApiKeyModal();
+                    }}
+                    className="flex-1 py-2.5 px-4 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Key className="w-3.5 h-3.5" />
+                    <span>API 키 등록하기</span>
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpenApiKeyModal();
-                  }}
-                  className="w-full py-3 px-5 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+                  onClick={onClose}
+                  className="flex-1 py-2.5 px-4 bg-th-pill-soft hover:bg-th-pill-hover border border-th-border-pill text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-xl transition-all cursor-pointer"
                 >
-                  <Key className="w-4 h-4" />
-                  <span>API 키 등록하기</span>
+                  닫기
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-full py-2.5 px-4 bg-th-pill-soft hover:bg-th-pill-hover border border-th-border-pill text-slate-700 dark:text-slate-200 font-semibold text-xs rounded-xl transition-all"
-              >
-                닫기
-              </button>
+              </div>
             </div>
           </div>
         ) : (

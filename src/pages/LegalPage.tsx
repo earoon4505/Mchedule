@@ -274,9 +274,14 @@ export const LegalPage: React.FC<LegalPageProps> = ({ initialTab = 'terms' }) =>
         )}
 
         {/* 하단 푸터 */}
-        <div className="pt-6 border-t border-th-border-panel flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 dark:text-slate-500">
-          <span>Data based on NEXON Open API | MapleStory © NEXON Korea Corp.</span>
-          <div className="flex items-center gap-3">
+        <footer className="pt-6 border-t border-th-border-panel text-xs text-slate-400 dark:text-slate-500 flex flex-col sm:flex-row items-center sm:items-end justify-between gap-3">
+          <div className="space-y-1 text-center sm:text-left leading-relaxed">
+            <p className="text-[11px] text-slate-600 dark:text-slate-300">
+              메케줄은 개인이 제작한 메이플스토리 팬메이드 서비스입니다.
+            </p>
+            <p>Data based on NEXON Open API | MapleStory © NEXON Korea Corp.</p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-2.5 gap-y-1 text-[11px] sm:text-xs">
             <a href="/guide" className="hover:text-slate-700 dark:hover:text-slate-200 underline">
               이용 가이드 & 공략
             </a>
@@ -284,8 +289,18 @@ export const LegalPage: React.FC<LegalPageProps> = ({ initialTab = 'terms' }) =>
             <a href="/" onClick={navigateToHome} className="text-orange-600 dark:text-orange-400 font-bold hover:underline">
               스케줄러 홈으로 이동
             </a>
+            <span>·</span>
+            <span className="text-slate-600 dark:text-slate-300">
+              문의 :{' '}
+              <a
+                href="mailto:mchedule4505@gmail.com"
+                className="font-medium text-orange-600 dark:text-orange-400 hover:underline"
+              >
+                mchedule4505@gmail.com
+              </a>
+            </span>
           </div>
-        </div>
+        </footer>
 
       </main>
     </div>
