@@ -20,6 +20,7 @@ import { CharacterAvatar } from './CharacterAvatar';
 import { getCharacterCompletionStatus } from '../../utils/schedulerParser';
 import { CharacterAlertStatus } from '../../utils/alertNotifier';
 import { isWeb } from '../../utils/platform';
+import { CharacterListSilhouette } from '../common/PreApiSilhouettePreview';
 
 interface CharacterSidebarProps {
   characters: CharacterInfo[];
@@ -37,6 +38,9 @@ interface CharacterSidebarProps {
   onSelectTab?: (tab: 'all' | 'daily' | 'daily_boss' | 'weekly' | 'bosses' | 'custom') => void;
   onOpenLegalModal?: (tab?: 'terms' | 'privacy') => void;
   onOpenGuideModal?: () => void;
+  hasApiKey?: boolean;
+  onOpenApiKeyModal?: () => void;
+  onOpenApiGuideModal?: () => void;
 }
 
 export const CharacterSidebar: React.FC<CharacterSidebarProps> = React.memo(({
@@ -55,6 +59,9 @@ export const CharacterSidebar: React.FC<CharacterSidebarProps> = React.memo(({
   onSelectTab,
   onOpenLegalModal,
   onOpenGuideModal,
+  hasApiKey = true,
+  onOpenApiKeyModal,
+  onOpenApiGuideModal,
 }) => {
   // 인라인 삭제 확인 상태 (캐릭터 ID)
   const [deletingCharId, setDeletingCharId] = useState<string | null>(null);
@@ -198,19 +205,26 @@ export const CharacterSidebar: React.FC<CharacterSidebarProps> = React.memo(({
       {/* 캐릭터 목록 스크롤 뷰 (스크롤바 숨김: no-scrollbar, 모바일 터치 세로 스크롤 및 하단바·브라우저 메뉴 가림 방지 여백 확보) */}
       <div className="flex-1 overflow-y-auto p-3 space-y-2.5 no-scrollbar touch-pan-y overscroll-contain pb-[calc(env(safe-area-inset-bottom,0px)+5rem)] lg:pb-3">
         {displayedCharacters.length === 0 ? (
-          <div className="text-center py-10 px-4 text-slate-400">
-            <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-orange-50/80 dark:bg-orange-950/30 border border-orange-200/80 dark:border-orange-900/40 flex items-center justify-center p-2 shadow-xs">
-              <img
-                src={APP_LOGO_SRC}
-                alt="메케줄"
-                className="w-full h-full object-contain"
-                onError={onLogoError}
-              />
+          !hasApiKey && characters.length === 0 ? (
+            <CharacterListSilhouette
+              onOpenApiKeyModal={onOpenApiKeyModal}
+              onOpenApiGuideModal={onOpenApiGuideModal}
+            />
+          ) : (
+            <div className="text-center py-10 px-4 text-slate-400">
+              <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-orange-50/80 dark:bg-orange-950/30 border border-orange-200/80 dark:border-orange-900/40 flex items-center justify-center p-2 shadow-xs">
+                <img
+                  src={APP_LOGO_SRC}
+                  alt="메케줄"
+                  className="w-full h-full object-contain"
+                  onError={onLogoError}
+                />
+              </div>
+              <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                {characters.length === 0 ? '등록된 캐릭터가 없습니다' : '해당 계정에 등록된 캐릭터가 없습니다'}
+              </p>
             </div>
-            <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              {characters.length === 0 ? '등록된 캐릭터가 없습니다' : '해당 계정에 등록된 캐릭터가 없습니다'}
-            </p>
-          </div>
+          )
         ) : (
           <AnimatePresence mode="popLayout" initial={false}>
             {displayedCharacters.map((char, index) => {
@@ -624,22 +638,24 @@ export const CharacterSidebar: React.FC<CharacterSidebarProps> = React.memo(({
           </AnimatePresence>
         )}
 
-        {/* 캐릭터 카드 목록 밑: 캐릭터 추가 버튼 (더 크고 굵은 점선 + 호버 시 주황색 글로우 빛 연출) */}
-        <div className="pt-2 pb-2.5">
-          <button
-            id="btn-add-character"
-            onClick={onOpenAddModal}
-            className="w-full py-3.5 bg-th-card/80 dark:bg-th-card/70 hover:bg-orange-50/70 dark:hover:bg-orange-950/25 active:scale-[0.985] border-2 border-dashed border-th-border-strong dark:border-th-border-pill hover:border-orange-500 dark:hover:border-orange-500 rounded-2xl flex items-center justify-center gap-2.5 transition-all duration-200 cursor-pointer group shadow-2xs hover:shadow-[0_0_18px_rgba(249,115,22,0.28)] dark:hover:shadow-[0_0_20px_rgba(249,115,22,0.32)]"
-            title="NEXON API 캐릭터 추가"
-          >
-            <div className="w-6 h-6 rounded-lg bg-th-pill-soft group-hover:bg-orange-500 group-hover:scale-110 flex items-center justify-center transition-all duration-200 shadow-2xs group-hover:shadow-[0_0_10px_rgba(249,115,22,0.4)]">
-              <Plus className="w-4 h-4 text-slate-600 dark:text-slate-300 group-hover:text-white stroke-[2.5] transition-colors" />
-            </div>
-            <span className="text-sm font-bold text-slate-700 dark:text-slate-200 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors tracking-tight">
-              캐릭터 추가
-            </span>
-          </button>
-        </div>
+        {/* 캐릭터 카드 목록 밑: 캐릭터 추가 버튼 (API 등록 전 실루엣 상태에서는 숨김 처리) */}
+        {(hasApiKey || characters.length > 0) && (
+          <div className="pt-2 pb-2.5">
+            <button
+              id="btn-add-character"
+              onClick={onOpenAddModal}
+              className="w-full py-3.5 bg-th-card/80 dark:bg-th-card/70 hover:bg-orange-50/70 dark:hover:bg-orange-950/25 active:scale-[0.985] border-2 border-dashed border-th-border-strong dark:border-th-border-pill hover:border-orange-500 dark:hover:border-orange-500 rounded-2xl flex items-center justify-center gap-2.5 transition-all duration-200 cursor-pointer group shadow-2xs hover:shadow-[0_0_18px_rgba(249,115,22,0.28)] dark:hover:shadow-[0_0_20px_rgba(249,115,22,0.32)]"
+              title="NEXON API 캐릭터 추가"
+            >
+              <div className="w-6 h-6 rounded-lg bg-th-pill-soft group-hover:bg-orange-500 group-hover:scale-110 flex items-center justify-center transition-all duration-200 shadow-2xs group-hover:shadow-[0_0_10px_rgba(249,115,22,0.4)]">
+                <Plus className="w-4 h-4 text-slate-600 dark:text-slate-300 group-hover:text-white stroke-[2.5] transition-colors" />
+              </div>
+              <span className="text-sm font-bold text-slate-700 dark:text-slate-200 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors tracking-tight">
+                캐릭터 추가
+              </span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* 좌측 하단 초슬림 법적 고지 및 약관 바 (웹에서는 구글봇 크롤링 표준 a 태그, 데스크톱에서는 쾌적한 모달) */}

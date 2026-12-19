@@ -73,6 +73,7 @@ import {
   markLatestUpdateVersionAsSeen,
 } from './components/common/NoticeModal';
 import { MobileBottomNav, MobileTabType } from './components/common/MobileBottomNav';
+import { SchedulerSilhouettePreview } from './components/common/PreApiSilhouettePreview';
 import type { LegalTab } from './components/legal/LegalModal';
 
 // 초기 화면 렌더링에 필요하지 않은 모달/오버레이는 지연 로드하여 초기 동시 요청 수 감소
@@ -87,6 +88,9 @@ const SettingsModal = lazy(() =>
 );
 const ApiKeyModal = lazy(() =>
   import('./components/settings/ApiKeyModal').then((m) => ({ default: m.ApiKeyModal }))
+);
+const ApiGuideModal = lazy(() =>
+  import('./components/common/ApiGuideModal').then((m) => ({ default: m.ApiGuideModal }))
 );
 const UpdateNoticeModal = lazy(() =>
   import('./components/common/UpdateNoticeModal').then((m) => ({ default: m.UpdateNoticeModal }))
@@ -263,6 +267,7 @@ export default function App() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
+  const [isApiGuideModalOpen, setIsApiGuideModalOpen] = useState(false);
   const [isUpdateNoticeModalOpen, setIsUpdateNoticeModalOpen] = useState(false);
   const [isStartupDataReady, setIsStartupDataReady] = useState(false);
   const hasCheckedAutoUpdateNoticeRef = useRef(false);
@@ -2349,6 +2354,9 @@ export default function App() {
             }}
             onOpenLegalModal={handleOpenLegalModal}
             onOpenGuideModal={() => setIsGuideModalOpen(true)}
+            hasApiKey={hasApiKey}
+            onOpenApiKeyModal={() => setIsApiKeyModalOpen(true)}
+            onOpenApiGuideModal={() => setIsApiGuideModalOpen(true)}
           />
         </div>
 
@@ -2559,6 +2567,11 @@ export default function App() {
             </div>
               );
             })()
+          ) : !hasApiKey && characters.length === 0 ? (
+            <SchedulerSilhouettePreview
+              onOpenApiKeyModal={() => setIsApiKeyModalOpen(true)}
+              onOpenApiGuideModal={() => setIsApiGuideModalOpen(true)}
+            />
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-500">
               <div className="w-16 h-16 rounded-2xl bg-orange-50/80 dark:bg-orange-950/30 border border-orange-200/80 dark:border-orange-900/40 flex items-center justify-center mb-3 shadow-xs p-2.5">
@@ -2605,6 +2618,7 @@ export default function App() {
             accountAlertStatus={accountAlertStatus}
             onUpdateSettings={handleUpdateSettings}
             mobileMode={mobileTab === 'common' ? 'common' : mobileTab === 'progress' ? 'progress' : 'all'}
+            hasApiKey={hasApiKey}
           />
         </div>
       </main>
@@ -2673,6 +2687,13 @@ export default function App() {
             isOpen={isApiKeyModalOpen}
             onClose={() => setIsApiKeyModalOpen(false)}
             onKeyUpdated={handleApplyUpdatedApiKeys}
+          />
+        )}
+
+        {isApiGuideModalOpen && (
+          <ApiGuideModal
+            isOpen={isApiGuideModalOpen}
+            onClose={() => setIsApiGuideModalOpen(false)}
           />
         )}
 

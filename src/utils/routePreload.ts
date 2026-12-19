@@ -19,6 +19,8 @@ export const loadEventsPage = () =>
   import('../pages/EventsPage.tsx').then((m) => ({ default: m.EventsPage }));
 export const loadNoticesPage = () =>
   import('../pages/NoticesPage.tsx').then((m) => ({ default: m.NoticesPage }));
+export const loadApiGuidePage = () =>
+  import('../pages/ApiGuidePage.tsx').then((m) => ({ default: m.ApiGuidePage }));
 
 const routeLoaders: Record<string, () => Promise<unknown>> = {
   '/': loadApp,
@@ -27,6 +29,7 @@ const routeLoaders: Record<string, () => Promise<unknown>> = {
   '/events': loadEventsPage,
   '/notices': loadNoticesPage,
   '/guide': loadGuidePage,
+  '/api-guide': loadApiGuidePage,
   '/terms': loadLegalPage,
   '/privacy': loadLegalPage,
 };

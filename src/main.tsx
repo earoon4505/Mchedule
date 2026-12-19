@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { LayoutGroup } from 'motion/react';
 import { LOCAL_STORAGE_DATA_KEY } from './utils/platform';
 import {
+  loadApiGuidePage,
   loadApp,
   loadCharacterSearchPage,
   loadEventsPage,
@@ -74,6 +75,7 @@ const CharacterSearchPage = lazyWithRetry(loadCharacterSearchPage);
 const SymbolCalculatorPage = lazyWithRetry(loadSymbolCalculatorPage);
 const EventsPage = lazyWithRetry(loadEventsPage);
 const NoticesPage = lazyWithRetry(loadNoticesPage);
+const ApiGuidePage = lazyWithRetry(loadApiGuidePage);
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -247,6 +249,7 @@ function RootApp() {
     if (currentPath === '/events') return <EventsPage />;
     if (currentPath === '/notices') return <NoticesPage />;
     if (currentPath === '/guide') return <GuidePage />;
+    if (currentPath === '/api-guide') return <ApiGuidePage />;
     if (currentPath === '/terms') return <LegalPage initialTab="terms" />;
     if (currentPath === '/privacy') return <LegalPage initialTab="privacy" />;
     return <App />;

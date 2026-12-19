@@ -41,6 +41,7 @@ import { fetchApiKeys } from '../../services/api';
 import { subscribeToApiKeys, subscribeToCommonContents } from '../../utils/syncChannel';
 import { motion, AnimatePresence } from 'motion/react';
 import { SwitchToggle } from '../common/SwitchToggle';
+import { ProgressPanelSilhouette } from '../common/PreApiSilhouettePreview';
 
 export type ProgressPanelSectionId =
   | 'total_rate'
@@ -124,6 +125,7 @@ interface ProgressPanelProps {
   apiKeys?: ApiKeyItem[];
   characterSelectTrigger?: number;
   mobileMode?: 'all' | 'common' | 'progress';
+  hasApiKey?: boolean;
 }
 
 export const ProgressPanel: React.FC<ProgressPanelProps> = React.memo(({
@@ -140,6 +142,7 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = React.memo(({
   apiKeys: initialApiKeys,
   characterSelectTrigger,
   mobileMode = 'all',
+  hasApiKey = true,
 }) => {
   // 즐겨찾기 캐릭터만 필터링 여부
   const [onlyFavorites, setOnlyFavorites] = useState<boolean>(() => {
@@ -1153,8 +1156,8 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = React.memo(({
       id="progress-panel"
       className="w-full lg:w-80 bg-th-panel border-l border-th-border-panel flex flex-col flex-1 lg:flex-initial flex-shrink-0 select-none overflow-y-auto no-scrollbar touch-pan-y overscroll-contain h-full pb-[calc(env(safe-area-inset-bottom,0px)+5rem)] lg:pb-5"
     >
-      {/* 1. 상단 타이틀 및 컨트롤 버튼 (모바일 계정 컨텐츠 모드에서는 요청에 따라 숨김) */}
-      {mobileMode !== 'common' && (
+      {/* 1. 상단 타이틀 및 컨트롤 버튼 (모바일 계정 컨텐츠 모드 및 API 등록 전 실루엣 상태에서는 숨김) */}
+      {mobileMode !== 'common' && (hasApiKey || characters.length > 0) && (
         <div className="p-4 flex items-center justify-between gap-2 pb-3">
           <div className="flex items-center gap-2 min-w-0">
             <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 tracking-tight truncate">
@@ -1192,20 +1195,24 @@ export const ProgressPanel: React.FC<ProgressPanelProps> = React.memo(({
 
       {/* 2. 패널 본문 */}
       {targetCharacters.length === 0 ? (
-        <div className="p-8 text-center text-slate-400 flex flex-col items-center justify-center flex-1">
-          <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-            {onlyFavorites ? '즐겨찾기된 캐릭터가 없습니다.' : '등록된 캐릭터가 없습니다.'}
-          </p>
-          {onlyFavorites && (
-            <button
-              type="button"
-              onClick={handleToggleFavorites}
-              className="mt-2 text-xs font-bold text-orange-500 hover:underline"
-            >
-              전체 캐릭터 보기
-            </button>
-          )}
-        </div>
+        !hasApiKey && characters.length === 0 ? (
+          <ProgressPanelSilhouette mode={isMobileView ? mobileMode : 'all'} />
+        ) : (
+          <div className="p-8 text-center text-slate-400 flex flex-col items-center justify-center flex-1">
+            <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              {onlyFavorites ? '즐겨찾기된 캐릭터가 없습니다.' : '등록된 캐릭터가 없습니다.'}
+            </p>
+            {onlyFavorites && (
+              <button
+                type="button"
+                onClick={handleToggleFavorites}
+                className="mt-2 text-xs font-bold text-orange-500 hover:underline"
+              >
+                전체 캐릭터 보기
+              </button>
+            )}
+          </div>
+        )
       ) : (
         <div className={`px-4 pb-5 space-y-3.5 ${isMobileView && mobileMode === 'common' ? 'pt-3' : 'pt-1'}`}>
           {filteredSections.map((sec) => {

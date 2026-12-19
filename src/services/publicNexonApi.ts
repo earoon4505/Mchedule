@@ -320,8 +320,7 @@ export interface PublicCharacterBundle {
 const SESSION_CHAR_NAME_KEY = 'mapleschedule_session_public_char_name_v1';
 const SESSION_CHAR_BUNDLE_KEY = 'mapleschedule_session_public_bundle_v1';
 
-// 최근 검색 캐릭터 다중 캐시 (LRU 최대 12명, 3분 TTL)
-const BUNDLE_CACHE_TTL_MS = 3 * 60 * 1000;
+// 최근 검색 캐릭터 다중 캐시 (LRU 최대 12명, 탭/세션 종료 또는 재검색 전까지 유지)
 const MAX_BUNDLE_CACHE_SIZE = 12;
 const bundleCacheMap = new Map<string, { ts: number; data: PublicCharacterBundle }>();
 let memoryCachedBundle: PublicCharacterBundle | null = null;
@@ -353,11 +352,7 @@ function getFreshMemoryBundle(expectedName?: string): PublicCharacterBundle | nu
   const key = normalizeCharKey(expectedName);
   if (key) {
     const entry = bundleCacheMap.get(key);
-    if (entry && Date.now() - entry.ts <= BUNDLE_CACHE_TTL_MS) {
-      return entry.data;
-    }
-    if (entry) bundleCacheMap.delete(key);
-    return null;
+    return entry ? entry.data : null;
   }
   return memoryCachedBundle;
 }
@@ -415,11 +410,8 @@ export function getSessionCharacterBundle(expectedName?: string): PublicCharacte
     const raw = sessionStorage.getItem(SESSION_CHAR_BUNDLE_KEY);
     if (!raw) return null;
     const parsedRaw = JSON.parse(raw);
-    // 신규 포맷({ ts, data })과 구버전 포맷(bundle 직접 저장) 모두 호환
+    // 신규 포맷({ ts, data })과 구버전 포맷(bundle 직접 저장) 모두 호환 (세션 유지 중에는 시간 만료 없이 보존)
     const isWrapped = parsedRaw && typeof parsedRaw === 'object' && 'data' in parsedRaw && 'ts' in parsedRaw;
-    if (isWrapped && Date.now() - Number(parsedRaw.ts || 0) > BUNDLE_CACHE_TTL_MS) {
-      return null;
-    }
     const parsed = (isWrapped ? parsedRaw.data : parsedRaw) as PublicCharacterBundle;
     if (parsed?.basic?.character_name) {
       memoryCachedBundle = parsed;

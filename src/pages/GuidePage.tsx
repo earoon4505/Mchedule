@@ -409,6 +409,19 @@ export const GuidePage: React.FC = () => {
               <li>[내 애플리케이션] 메뉴에서 새 애플리케이션을 생성하고, 메이플스토리 게임 API 권한을 활성화합니다.</li>
               <li>발급된 API Key를 복사하여 메케줄 상단의 <strong>[API]</strong> 버튼을 누른 뒤 등록하시면 즉시 연동됩니다.</li>
             </ol>
+            <div className="pt-1">
+              <a
+                href="/api-guide"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateSpa('/api-guide');
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold shadow-xs transition-colors"
+              >
+                <span>단계별 이미지·상세 설명 보기</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
 
           {/* 3가지 동작 규칙 */}

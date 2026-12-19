@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Check, ExternalLink, Copy } from 'lucide-react';
+import { navigateSpa } from './SubContentNav';
 
 interface ApiGuideModalProps {
   isOpen: boolean;
@@ -425,8 +426,20 @@ export const ApiGuideModal: React.FC<ApiGuideModalProps> = ({ isOpen, onClose })
           ))}
         </div>
 
-        {/* 하단 푸터: 우측 하단 닫기 버튼 단독 배치 */}
-        <div className="h-14 px-5 border-t border-th-border-panel bg-th-panel flex items-center justify-end shrink-0">
+        {/* 하단 푸터: 좌측 전체 페이지 보기 링크 / 우측 닫기 버튼 */}
+        <div className="h-14 px-5 border-t border-th-border-panel bg-th-panel flex items-center justify-between gap-2 shrink-0">
+          <a
+            href="/api-guide"
+            onClick={(e) => {
+              e.preventDefault();
+              onClose();
+              navigateSpa('/api-guide');
+            }}
+            className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>전체 페이지로 보기</span>
+          </a>
           <button
             type="button"
             onClick={onClose}
