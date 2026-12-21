@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
-import { ClipboardList, Check, ExternalLink } from 'lucide-react';
+import { ClipboardList, Check } from 'lucide-react';
 import { UPDATE_SUMMARIES, markLatestUpdateVersionAsSeen } from './NoticeModal';
-import { navigateSpa } from './SubContentNav';
 
 interface UpdateNoticeModalProps {
   isOpen: boolean;
@@ -83,19 +82,7 @@ export const UpdateNoticeModal: React.FC<UpdateNoticeModalProps> = ({ isOpen, on
         </div>
 
         {/* 하단 버튼 영역 */}
-        <div className="px-5 py-3.5 border-t border-th-border-panel bg-th-panel flex items-center justify-between gap-2 flex-shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              navigateSpa('/notices');
-            }}
-            className="px-3 py-2 rounded-xl bg-th-pill-soft hover:bg-th-pill-hover border border-th-border-pill text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <span>공지사항 전체 보기</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </button>
-
+        <div className="px-5 py-3.5 border-t border-th-border-panel bg-th-panel flex items-center justify-end gap-2 flex-shrink-0">
           <button
             id="btn-confirm-update-notice"
             type="button"

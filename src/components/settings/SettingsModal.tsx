@@ -30,7 +30,7 @@ import {
   X,
   Scale
 } from 'lucide-react';
-import { AppSettings, PipDirection, PipSettings, NotificationSettings, LightThemePreset, DarkThemePreset } from '../../types';
+import { AppSettings, PipDirection, PipSettings, NotificationSettings, LightThemePreset, DarkThemePreset, LayoutWidthPreset } from '../../types';
 import { BlackMageSilhouetteIcon } from '../common/BlackMageIcon';
 import { supportsPiP, supportsAutoStart, supportsFileBackup, isWeb } from '../../utils/platform';
 import { SwitchToggle } from '../common/SwitchToggle';
@@ -332,6 +332,45 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </div>
           </div>
+
+          {/* 1-2. 화면 너비 설정 (웹 PC 환경 전용 - 화면 테마 아래 배치) */}
+          {isWeb && (
+            <div className="hidden lg:block space-y-2.5">
+              <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                화면 너비
+              </h4>
+
+              <div className="p-3 rounded-2xl bg-th-card border border-th-border-card shadow-xs">
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { id: '1440', label: '표준 (1440px)' },
+                      { id: '1600', label: '넓게 (1600px)' },
+                      { id: 'full', label: '전체 폭' },
+                    ] as Array<{ id: LayoutWidthPreset; label: string }>
+                  ).map((opt) => {
+                    const currentWidth: LayoutWidthPreset = settings.layoutWidth || '1440';
+                    const isSelected = currentWidth === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        id={`btn-layout-width-${opt.id}`}
+                        type="button"
+                        onClick={() => onUpdateSettings({ layoutWidth: opt.id })}
+                        className={`py-2 px-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer active:scale-[0.98] whitespace-nowrap ${
+                          isSelected
+                            ? 'bg-orange-50/70 dark:bg-orange-950/35 border-orange-500 ring-2 ring-orange-500/20 text-slate-900 dark:text-white'
+                            : 'bg-th-pill-soft/60 border-th-border-pill text-slate-600 dark:text-slate-300 hover:bg-th-pill-hover hover:border-th-border-strong'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* 2. PiP 모드 & 캐릭터 카드 정렬 스타일 설정 (데스크톱 전용) */}
           {supportsPiP && (

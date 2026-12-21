@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Moon, Sun, Minus, Square, X } from 'lucide-react';
 import { APP_LOGO_SRC, onLogoError } from '../../utils/image';
-import { LOCAL_STORAGE_DATA_KEY, supportsWindowControls } from '../../utils/platform';
+import { LOCAL_STORAGE_DATA_KEY, supportsWindowControls, getStoredLayoutWidth, getWebLayoutWidthClass } from '../../utils/platform';
 import { SubContentNav, navigateSpa } from './SubContentNav';
 
 interface SubPageLayoutProps {
@@ -16,11 +16,27 @@ export const SubPageLayout: React.FC<SubPageLayoutProps> = ({ currentPath, child
     }
     return false;
   });
+  const [layoutWidth, setLayoutWidth] = useState<'1440' | '1600' | 'full'>(() =>
+    getStoredLayoutWidth()
+  );
 
   useEffect(() => {
     const isDark = document.documentElement.classList.contains('dark');
     setDarkMode(isDark);
+    setLayoutWidth(getStoredLayoutWidth());
   }, [currentPath]);
+
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === LOCAL_STORAGE_DATA_KEY) {
+        setLayoutWidth(getStoredLayoutWidth());
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
+  const headerInnerWidthClass = getWebLayoutWidthClass(layoutWidth);
 
   const handleToggleDarkMode = () => {
     const nextDark = !darkMode;
@@ -53,7 +69,7 @@ export const SubPageLayout: React.FC<SubPageLayoutProps> = ({ currentPath, child
 
   return (
     <div className="h-[100dvh] w-full flex flex-col overflow-hidden bg-th-canvas text-slate-800 dark:text-slate-100 font-sans selection:bg-orange-500 selection:text-white">
-      {/* 상단 공통 헤더 (메인 스케줄러 WindowHeader와 완전히 통일된 높이/규격) */}
+      {/* 상단 공통 헤더 (메인 스케줄러 WindowHeader와 높이/규격/화면 너비 완전 통일) */}
       <header
         onDoubleClick={(e) => {
           if ((e.target as HTMLElement).closest('button, input, select, a, .titlebar-no-drag')) {
@@ -63,8 +79,9 @@ export const SubPageLayout: React.FC<SubPageLayoutProps> = ({ currentPath, child
             (window as any).electronAPI.maximize();
           }
         }}
-        className="h-[calc(3rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] lg:h-12 lg:pt-0 bg-th-panel border-b border-th-border-panel flex items-center justify-between px-3 select-none flex-shrink-0 z-30 transition-colors titlebar-drag"
+        className="h-[calc(3rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] lg:h-12 lg:pt-0 bg-th-panel border-b border-th-border-panel select-none flex-shrink-0 z-30 transition-colors titlebar-drag"
       >
+        <div className={`w-full h-full mx-auto flex items-center justify-between px-3 ${headerInnerWidthClass}`}>
         <div className="flex items-center h-full gap-2.5 flex-shrink-0 min-w-0">
           <div className="flex items-center gap-2 flex-shrink-0">
             <img
@@ -125,6 +142,7 @@ export const SubPageLayout: React.FC<SubPageLayoutProps> = ({ currentPath, child
               </button>
             </div>
           )}
+        </div>
         </div>
       </header>
 

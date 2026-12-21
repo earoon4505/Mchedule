@@ -121,7 +121,7 @@ import {
 import { Plus, SlidersHorizontal, Calendar, Flame, Crown, LayoutGrid, ShieldAlert, AlertTriangle, X, RefreshCw, ChevronLeft, Users, Package, BarChart3 } from 'lucide-react';
 import { LoadingSpinner } from './components/common/LoadingSpinner';
 import { motion, LayoutGroup } from 'motion/react';
-import { isWeb, isElectron, supportsPiP, LOCAL_STORAGE_DATA_KEY } from './utils/platform';
+import { isWeb, isElectron, supportsPiP, LOCAL_STORAGE_DATA_KEY, getWebLayoutWidthClass } from './utils/platform';
 
 const LOCAL_STORAGE_KEY = LOCAL_STORAGE_DATA_KEY;
 
@@ -133,6 +133,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   darkMode: false, // 기본 라이트 모드 (토글 버튼으로 원클릭 전환)
   lightTheme: 'classic', // 라이트 모드 기본 프리셋 (기존 화이트)
   darkTheme: 'deep', // 다크 모드 기본 프리셋 (4단계 딥 차콜)
+  layoutWidth: '1440', // 웹 전용 메인 화면 최대 너비 (기본 1440px)
   autoSyncIntervalSec: 120, // 2분
   soundEnabled: true,
   includeCustomInCompletion: true,
@@ -2265,8 +2266,12 @@ export default function App() {
     );
   }
 
+  // 웹 환경에서 사용자 설정 화면 너비(1440 / 1600 / full)를 헤더·점검 배너·메인 3단 영역에 공통 적용
+  const layoutWidthPreset = settings.layoutWidth || '1440';
+  const webLayoutWidthClass = getWebLayoutWidthClass(layoutWidthPreset);
+
   return (
-    <div className={`h-[100dvh] lg:h-screen w-screen flex flex-col overflow-hidden bg-th-canvas ${settings.darkMode ? 'dark text-slate-100' : 'text-slate-800'}`}>
+    <div className={`h-[100dvh] lg:h-screen w-screen flex flex-col overflow-hidden bg-th-panel ${settings.darkMode ? 'dark text-slate-100' : 'text-slate-800'}`}>
       {/* 1. 상단 Windows 헤더 */}
       <WindowHeader
         characters={characters}
@@ -2285,13 +2290,15 @@ export default function App() {
         hasUpdate={updateInfo.hasUpdate}
         updateVersion={updateInfo.version}
         onOpenUpdateModal={() => setUpdateInfo((prev) => ({ ...prev, isOpen: true }))}
+        layoutWidth={layoutWidthPreset}
       />
 
       {/* 넥슨 Open API & 메이플 게임 서버 점검 안내 배너 (단일 빨간색 통합) */}
       {isMaintenanceBannerVisible && maintenanceInfo.isMaintenance && (
         <div 
-          className="w-full border-b px-4 py-2 flex items-center justify-between text-xs animate-in fade-in slide-in-from-top-1 duration-200 z-30 select-none bg-gradient-to-r from-red-500/15 via-rose-500/10 to-red-500/15 border-red-500/30 text-red-950 dark:text-red-200"
+          className="w-full border-b px-4 py-2 text-xs animate-in fade-in slide-in-from-top-1 duration-200 z-30 select-none bg-gradient-to-r from-red-500/15 via-rose-500/10 to-red-500/15 border-red-500/30 text-red-950 dark:text-red-200"
         >
+          <div className={`w-full mx-auto flex items-center justify-between ${webLayoutWidthClass}`}>
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="p-1 rounded-md flex-shrink-0 bg-red-500/20 text-red-600 dark:text-red-400">
               <AlertTriangle className="w-4 h-4 animate-pulse" />
@@ -2322,11 +2329,17 @@ export default function App() {
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
+          </div>
         </div>
       )}
 
       {/* 2. 메인 뷰 (데스크톱: 3분할 가로 정렬 / 모바일: 하단 탭에 따른 단일 전체화면 뷰) */}
-      <main className="flex-1 flex flex-col lg:flex-row overflow-hidden bg-th-canvas min-h-0 min-w-0 relative">
+      {/* 웹 환경에서는 설정된 화면 너비(1440 / 1600 / full)로 가운데 정렬하고, 양 끝 여백은 좌우 패널과 동일한 배경색(bg-th-panel)으로 선 없이 자연스럽게 이어집니다. */}
+      <main
+        className={`flex-1 flex flex-col lg:flex-row overflow-hidden bg-th-panel min-h-0 min-w-0 relative ${
+          isWeb ? `w-full mx-auto ${webLayoutWidthClass}` : ''
+        }`}
+      >
         {/* 좌측 사이드바: 캐릭터 목록 (모바일에서는 '캐릭터' 탭의 '목록' 상태일 때 전체 화면으로 표시되며 위아래 스크롤 지원) */}
         <div className={`
           ${mobileTab === 'character' && (mobileCharacterSubView === 'list' || !activeCharacter) ? 'flex' : 'hidden'} 

@@ -17,3 +17,28 @@ export const supportsFileBackup: boolean = true;
 
 export const LOCAL_STORAGE_DATA_KEY = 'maplestory_scheduler_app_data_v1';
 export const LOCAL_STORAGE_WEB_KEYS_KEY = 'maplestory_web_api_keys_v1';
+
+/**
+ * localStorage에 저장된 웹 화면 너비 프리셋('1440' | '1600' | 'full')을 읽어옵니다.
+ * 서브페이지 헤더가 메인 스케줄러(WindowHeader)와 동일한 폭으로 정렬되도록 공용으로 사용합니다.
+ */
+export function getStoredLayoutWidth(): '1440' | '1600' | 'full' {
+  if (typeof window === 'undefined') return '1440';
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_DATA_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const width = parsed?.settings?.layoutWidth;
+      if (width === '1600' || width === 'full' || width === '1440') {
+        return width;
+      }
+    }
+  } catch (_) {}
+  return '1440';
+}
+
+export function getWebLayoutWidthClass(layoutWidth: '1440' | '1600' | 'full' = '1440'): string {
+  if (!isWeb || layoutWidth === 'full') return '';
+  return layoutWidth === '1600' ? 'max-w-[1600px]' : 'max-w-[1440px]';
+}
+

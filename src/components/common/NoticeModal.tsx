@@ -24,6 +24,13 @@ export interface UpdateSummaryItem {
  */
 export const UPDATE_SUMMARIES: UpdateSummaryItem[] = [
   {
+    version: '1.3.1',
+    date: '2026.12.21',
+    highlights: [
+      '설정에 화면 너비(표준 1440px / 넓게 1600px / 전체 폭) 선택 기능이 추가되었습니다.',
+    ],
+  },
+  {
     version: '1.3.0',
     date: '2026.12.20',
     highlights: [

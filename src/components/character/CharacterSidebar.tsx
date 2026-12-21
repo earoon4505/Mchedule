@@ -661,7 +661,7 @@ export const CharacterSidebar: React.FC<CharacterSidebarProps> = React.memo(({
       {/* 좌측 하단 초슬림 법적 고지 및 약관 바 (웹에서는 구글봇 크롤링 표준 a 태그, 데스크톱에서는 쾌적한 모달) */}
       <div 
         id="sidebar-legal-footer"
-        className="px-3 py-1.5 border-t border-th-border-panel bg-th-footer/80 dark:bg-th-footer/90 flex-shrink-0 text-[10px] text-slate-500 dark:text-slate-400 flex flex-col items-center justify-center gap-0.5 select-none"
+        className="px-3 pt-2 pb-2.5 bg-th-panel flex-shrink-0 text-[10px] text-slate-500 dark:text-slate-400 flex flex-col items-center justify-center gap-0.5 select-none"
       >
         <span className="text-[9px] tracking-tight font-medium text-slate-400/90 dark:text-slate-500/90">
           Data based on NEXON Open API

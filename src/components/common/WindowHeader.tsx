@@ -10,9 +10,9 @@ import {
   Key,
   ArrowUpCircle
 } from 'lucide-react';
-import { CharacterInfo, CharacterProgressRecord } from '../../types';
+import { CharacterInfo, CharacterProgressRecord, LayoutWidthPreset } from '../../types';
 import { APP_LOGO_SRC, onLogoError } from '../../utils/image';
-import { supportsWindowControls } from '../../utils/platform';
+import { supportsWindowControls, getWebLayoutWidthClass } from '../../utils/platform';
 import { SubContentNav } from './SubContentNav';
 
 interface WindowHeaderProps {
@@ -32,6 +32,7 @@ interface WindowHeaderProps {
   hasUpdate?: boolean;
   updateVersion?: string;
   onOpenUpdateModal?: () => void;
+  layoutWidth?: LayoutWidthPreset;
 }
 
 export const WindowHeader: React.FC<WindowHeaderProps> = React.memo(({
@@ -51,7 +52,11 @@ export const WindowHeader: React.FC<WindowHeaderProps> = React.memo(({
   hasUpdate = false,
   updateVersion = '',
   onOpenUpdateModal,
+  layoutWidth = '1440' as LayoutWidthPreset,
 }) => {
+  // 웹 환경에서 선택한 화면 너비(1440 / 1600 / full)에 맞춰 헤더 내부 요소도 동일하게 가운데 정렬
+  const innerWidthClass = getWebLayoutWidthClass(layoutWidth);
+
   return (
     <header 
       id="window-titlebar"
@@ -63,8 +68,9 @@ export const WindowHeader: React.FC<WindowHeaderProps> = React.memo(({
           (window as any).electronAPI.maximize();
         }
       }}
-      className="h-[calc(3rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] lg:h-12 lg:pt-0 bg-th-panel border-b border-th-border-panel flex items-center justify-between px-3 select-none flex-shrink-0 z-30 transition-colors titlebar-drag"
+      className="h-[calc(3rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top,0px)] lg:h-12 lg:pt-0 bg-th-panel border-b border-th-border-panel select-none flex-shrink-0 z-30 transition-colors titlebar-drag"
     >
+      <div className={`w-full h-full mx-auto flex items-center justify-between px-3 ${innerWidthClass}`}>
       {/* 1. 좌측 영역: 앱 로고 & 서브 컨텐츠 네비게이션 메뉴 */}
       <div className="flex items-center h-full gap-2.5 flex-shrink-0 min-w-0">
         <div className="flex items-center gap-2 flex-shrink-0">
@@ -219,6 +225,7 @@ export const WindowHeader: React.FC<WindowHeaderProps> = React.memo(({
             </button>
           </div>
         )}
+      </div>
       </div>
     </header>
   );
