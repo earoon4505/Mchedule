@@ -98,7 +98,7 @@ export const SEASONAL_BOSS_GROUP_DEFINITIONS: BossGroupDefinition[] = [
     icon: '⚔️',
     isSeasonal: true,
     difficulties: [
-      { id: 'boss_normal_hilde', difficulty: 'normal', label: '노말', mesoValue: 300000000 },
+      { id: 'boss_normal_hilde', difficulty: 'normal', label: '노말', mesoValue: 200000000 },
       { id: 'boss_hard_hilde', difficulty: 'hard', label: '하드', mesoValue: 450000000 },
       { id: 'boss_extreme_hilde', difficulty: 'extreme', label: '익스트림', mesoValue: 750000000 },
     ],
